@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Identity: "marginalia". A cool document-viewer palette: blue-grey desk, white page, ballpoint-blue ink.
+   Colour is reserved for risk (margin bars and quote marks), so the eye goes to what needs a decision. Dark mode is a designed night desk. */
+:root {
+  --background: #e9edf3;
+  --foreground: #11161f;
+  --muted: #dde3ec;
+  --muted-foreground: #4a5568;
+  --card: #fbfcfe;
+  --border: #c3ccd9;
+  --primary: #1a3fc4;
+  --primary-foreground: #ffffff;
+  --accent: #1a3fc4;
+  --ring: #1a3fc4;
+  --risk-high: #c8102e; --risk-medium: #c26a00; --risk-low: #1b8a4b; --risk-info: #7b879b;
+  --bad-bg: #fde3e6; --bad-fg: #8a0d24;
+  --warn-bg: #fdebc6; --warn-fg: #633900;
+  --ok-bg: #d8f0e2; --ok-fg: #0c4a28;
+  --info-bg: #e2e7ef; --info-fg: #374151;
+}
+.dark {
+  --background: #0a0d13;
+  --foreground: #e8ecf4;
+  --muted: #161c27;
+  --muted-foreground: #9aa6ba;
+  --card: #10151e;
+  --border: #263044;
+  --primary: #8ea8ff;
+  --primary-foreground: #0a0d13;
+  --accent: #8ea8ff;
+  --ring: #8ea8ff;
+  --risk-high: #ff6b81; --risk-medium: #f0a23b; --risk-low: #4cc98a; --risk-info: #7f8ba0;
+  --bad-bg: #44131d; --bad-fg: #ffc2cc;
+  --warn-bg: #3d2a08; --warn-fg: #ffd994;
+  --ok-bg: #0f3321; --ok-fg: #a8ecc6;
+  --info-bg: #1b2331; --info-fg: #c3cbd9;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-src), ui-monospace, monospace;
+  --font-display: var(--font-serif-src), Georgia, serif;
+}
+
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; }
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.012em; font-weight: 500; }
+.clause-text { font-family: var(--font-display); font-size: 17px; line-height: 1.65; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-foreground); }
+
+/* risk language: margin bar + badge + quote mark */
+.clause { border-left: 5px solid var(--risk-info); }
+.clause[data-r="high"] { border-left-color: var(--risk-high); }
+.clause[data-r="medium"] { border-left-color: var(--risk-medium); }
+.clause[data-r="low"] { border-left-color: var(--risk-low); }
+mark.q { background: var(--info-bg); color: var(--info-fg); border-radius: 2px; padding: 1px 2px; text-decoration: underline wavy var(--risk-info); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+[data-r="high"] mark.q { background: var(--bad-bg); color: var(--bad-fg); text-decoration-color: var(--risk-high); }
+[data-r="medium"] mark.q { background: var(--warn-bg); color: var(--warn-fg); text-decoration-color: var(--risk-medium); }
+[data-r="low"] mark.q { background: var(--ok-bg); color: var(--ok-fg); text-decoration-color: var(--risk-low); }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+.badge-high { background: var(--bad-bg); color: var(--bad-fg); }
+.badge-medium { background: var(--warn-bg); color: var(--warn-fg); }
+.badge-low { background: var(--ok-bg); color: var(--ok-fg); }
+.badge-info { background: var(--info-bg); color: var(--info-fg); }
+.fallback { border: 1px dashed var(--border); background: var(--muted); border-radius: 6px; padding: 12px 14px; }
+.rise { animation: rise 200ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.seg { transition: width 220ms ease-out; }
+.stamp { animation: stamp 220ms ease-out both; }
+@keyframes stamp { from { opacity: 0; transform: scale(1.12) rotate(-3deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print {
+  .no-print, header, footer, a[href="#main"] { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  main { padding: 0 !important; max-width: none !important; }
+  .grid { display: block !important; }
+}
+.print-only { display: none; }
+@media print { .print-only { display: block; } .print-only h1 { font-size: 20px; } .print-only li { margin-bottom: 8px; break-inside: avoid; } }
+/* Font variables are set on <body> by next/font, so the stacks are re-declared here where they resolve. */
+body {
+  --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-src), ui-monospace, monospace;
+  --font-display: var(--font-serif-src), Georgia, "Times New Roman", serif;
+}
