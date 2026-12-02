@@ -1,3 +1,40 @@
+# QA retest: ClauseCheck, live https://clausecheck-ai.pages.dev, commit b7df1b9
+
+**Verdict: PASS.** Both blockers, the medium and the 4 lows from a7a6912 are fixed on live; no blocking issue found. Checked 2 Dec 2026 (IST) by QA & Security Engineer.
+**Design review: no generic AI look: PASS** (no visual change; `docs/design-review/qa3-*`: landing, overview, contract, analytics; 1280 and 360; light and dark)
+
+## Earlier findings, re-run on live
+- U1 undo of a rating change (Accept and Negotiate): FIXED. Decision returns to pending, note kept.
+- U2 old "Decision cleared" undo onto a changed clause: FIXED. Stays pending.
+- S1 damaged signed contract: FIXED. Shows "Needs decisions"; no export buttons; print refuses.
+- Lows: word-level compare claim removed; note section stays open when emptied; Settings edit survives browser Back; empty saved title (code read, unit tests, fuzz).
+
+## Neighbouring undo and sign-off paths
+- Random sequences against the app's own action code: 1,500 runs, 89,230 steps, 21,791 undos, 236 sign-offs (rating, decide, clear, note, bulk escalate, text change and re-run, archive, withdraw, reload). No decision ever appeared on wording, finding or rating it was not clicked on; no undo brought back a sign-off; every sign-off shown was real and still held.
+
+## Migration (real data from a local a7a6912 build, loaded into live)
+- Signed contract with 9 decisions: shows "Needs decisions", sign-off withdrawn, sign button blocked, no exports, print refuses. Note, proposed wording and changed rating kept. History records the withdrawals once saved. Deciding again and signing works and survives reload.
+- A signed contract with no decisions (c-nda, all low) correctly stays signed.
+
+## Regression and gates
+- Clean clone: `npm ci --include=dev`, lint, tsc, 50/50 unit, build, `npm audit` 0 (also `--omit=dev`). Repo browser + axe tests against live, Chromium + Firefox: 48 passed, 4 skipped.
+- Live JS matches the clean build (only the 3 build-ID manifests differ). Security headers present; no key patterns in the new commits.
+- 19 pages at 360 and 1280, light and dark: no sideways scroll, right theme, no page errors; 28 links OK.
+- Damaged saved data (local build of b7df1b9): 120 fields x 17 bad values, 2,040 states: no error screen, no blank heading.
+- Landing hydration on live: 400 loads, 8 parallel: 0 errors, 0 theme flips. Root cause still unconfirmed.
+
+## Open, LOW (not blocking)
+1. Settings > "Your organisation": type, then reload or close the tab without leaving the box: the edit is lost. Fix: also save on `pagehide`, or save on change.
+2. Returning visitors see decisions and sign-offs reset with the reason only in History. Optional: a one-time notice.
+- Polish carried over: contract actions wrap to a lone "Delete" row at 360.
+
+## Not verified
+AI with a real provider key; Safari/WebKit; screen readers; real phone; paper print.
+
+---
+
+# Earlier report (a7a6912, FAIL; superseded)
+
 # QA report: ClauseCheck upgrade (live)
 
 **Verdict: FAIL.** Two blocking undo bugs can put a decision on something nobody decided on. Commit a7a6912, live https://clausecheck-ai.pages.dev, checked 2 Dec 2026 (IST) by QA & Security Engineer against PRODUCT-UPGRADE.md Step 2 + 3 and DESIGN-BAR.md.
