@@ -1,4 +1,50 @@
-# QA report: clausecheck-ai
+# QA report: ClauseCheck upgrade (live)
+
+**Verdict: FAIL.** Two blocking undo bugs can put a decision on something nobody decided on. Commit a7a6912, live https://clausecheck-ai.pages.dev, checked 2 Dec 2026 (IST) by QA & Security Engineer against PRODUCT-UPGRADE.md Step 2 + 3 and DESIGN-BAR.md.
+**Design review: no generic AI look: PASS**
+
+## Blocking
+**U1. Undoing a rating change leaves the decision that was made for the other rating.**
+- Repro: clause 2 (tool: High) > set rating Medium > Accept with note "Only medium: short engagement." (or Negotiate) > Undo on the "Rating changed" toast. Rating returns to High, decision stays.
+- Live end to end: escalated the other clauses; sign-off showed no blockers and succeeded. CSV: `"2","Term and Renewal","high","high","no","accepted as is","Only medium: short engagement."`; print: "High risk · Accepted as is".
+- Cause: `unitsOf` (`src/lib/actions.ts`) treats `override` and `disposition` as separate undo units.
+- Fix: when an undo changes the effective rating, set `disposition` to pending (remove `dispositionRev`), or make the two one unit. Add a test for Accept and Negotiate.
+
+**U2. An old "Decision cleared" undo puts "Accept" onto a changed clause.**
+- Repro: c-msa clause 2: Accept > let the toast go > click Accept again (toast "Decision cleared") > Contract text: append "Vendor may also charge an unlimited penalty at its sole discretion." after the quoted sentence > Run the review again > Undo on "Decision cleared". The changed clause is now "accept".
+- Cause: `mergeReviews` keeps `dispositionRev` (and `overrideRev` when there is no override) on a pending review of a changed clause.
+- Fix: whenever the review is not kept as is, always delete or re-stamp `dispositionRev`; when the clause changed, the same for `overrideRev`. Add a test.
+
+## Also fix
+1. MEDIUM, S1: a signed contract with damaged saved data still reads as signed. Set `localStorage` `clausecheck:v2` > `contracts["c-nda"].findings.c1.quote` to "not in the text", reload: "Signed off by Sam Oduya" stays while 1 clause needs a decision, and Print prints it as signed. Review CSV is refused, but the sign-off stays until another write. Fix: run `voidStale` on load (`src/lib/use-db.ts`; both load paths skip it), or gate status and `PrintReport` on `signoffHolds`.
+2. LOW: `research/COMPETITORS.md` (line 44) says ClauseCheck has a "word-level compare". No such feature exists. Remove the claim.
+3. LOW: on an unflagged clause, open "Change rating or add a note", type, delete all: the section closes mid-edit. Fix: do not drive `<details open>` from the field values after first render (`clause-card.tsx`).
+4. LOW: Settings > "Your organisation": type, then browser Back: edit lost (saved only on blur/submit). Fix: save on change or on unmount.
+5. LOW: a saved empty title gives a blank heading on the contract page and history. Fix: fall back to "Untitled contract" for "" too (`db.ts`).
+
+## Passed
+- Clean clone: `npm ci --include=dev`, lint, tsc, 42/42 unit, build (18 static pages), `npm audit` 0 (also `--omit=dev`). Repo browser + axe tests against live, Chromium + Firefox: 40 passed, 4 skipped. Live JS chunks match the clean build (only build-ID manifests differ).
+- 19 pages at 360 and 1280, light and dark, on live: no sideways scroll, right theme, heading present, no page or console errors; 28 links OK. Click-through of exports, backup, team, demo key, simulated integration, playbook, queue bulk action, billing, shortcut: works.
+- Exact quote: invented quotes are discarded (repo browser test, mocked provider).
+- Hand-written text: over-limit paste (40,001) and file (41,005) refused whole with a message; upload over typed text asks first.
+- AI key: cleared on provider switch (also A>B>A), sign-out (also from another tab) and reset; never in localStorage, sessionStorage or cookies; mocked call went only to the chosen provider. Reset asks first.
+- Damaged saved data: 119 fields x 17 bad values (2,023 states, 4 pages each, local copy of the same build): no error screen. Only item 5 and S1 above.
+- Landing #418: not reproduced in 1,200 live loads (400 dark 4 parallel, 600 dark 24 parallel, 200 light): 0 errors, 0 theme flips. Root cause still unconfirmed.
+- Print of a signed review from dark (browser emulation): complete and readable, nothing clipped.
+- Dialogs: palette stays visible after Back, delete dialog visible at 360, drawer closes on widen.
+- Security: headers and tight CSP on live; no key patterns or secret files in git history; only `dangerouslySetInnerHTML` is the theme script; share link carries no text, quotes or notes; bad link rejected; markup renders as text.
+- No legal-advice claims. README honest. Research covers real US/UK/EU/CA/AU vendors and says what could not be fetched (except item 2).
+
+## Design review (`docs/design-review/qa2-*`: landing, overview, contract, analytics; 1280 and 360; light and dark)
+PASS. Identity: ink-blue legal-desk look with a risk rail and wavy underline on the quoted words, distinct from the other demos. Type: Spectral, Figtree, Martian Mono with a clear scale. Spacing: consistent, holds at 360. Empty and error states: plain and specific. Motion: restrained. Copy: concrete, sample data labelled, fictional company named. Polish only: contract actions wrap to a lone "Delete" row at 360.
+
+## Not verified
+AI with a real provider key (mocked only); Safari/WebKit; screen readers; a real phone; printing on paper.
+
+---
+
+# Earlier report (commit 91a5500, 1 Dec; superseded)
+
 
 **Verdict: PASS** (functional, security, design). Commit 91a5500, live https://clausecheck-ai.pages.dev, checked 1 Dec 2026 by QA & Security Engineer.
 **Design review: no generic AI look: PASS**
