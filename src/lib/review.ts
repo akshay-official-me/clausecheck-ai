@@ -1,11 +1,19 @@
-import type { Clause, ClauseReview, Finding, Rating, Rule } from "./types";
+import type { Clause, ClauseReview, Finding, Rating, Rule, RuleRow } from "./types";
 import { countPhrase, findPhrase, sentenceAt } from "./parse";
 
 export const RATING_LABEL: Record<Rating, string> = { high: "High risk", medium: "Medium risk", low: "Low risk", info: "No playbook rule" };
 export const RATING_ORDER: Rating[] = ["high", "medium", "low", "info"];
 
-/** One phrase per line. Trims, drops blanks and duplicates, caps length and count. */
-export const cleanList = (s: string): string[] => [...new Set(s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((x) => x.slice(0, 120)))].slice(0, 30);
+export const PHRASE = { lines: 30, chars: 120 };
+const lines = (s: string) => s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+/** One phrase per line. Trims, drops blanks and duplicates. Never cuts: `phraseProblem` rejects what is too long. */
+export const cleanList = (s: string): string[] => [...new Set(lines(s))];
+export function phraseProblem(s: string): string | null {
+  if (lines(s).length > PHRASE.lines) return `at most ${PHRASE.lines} phrases, one per line`;
+  return lines(s).some((x) => x.length > PHRASE.chars) ? `each phrase can be ${PHRASE.chars} characters at most` : null;
+}
+export const toRule = (r: RuleRow): Rule => ({ id: r.id, topic: r.topic.trim(), enabled: r.enabled, applies: cleanList(r.applies), high: cleanList(r.high), medium: cleanList(r.medium), ok: cleanList(r.ok), standard: r.standard, risk: r.risk, fallback: r.fallback });
+export const toRow = (r: Rule): RuleRow => ({ ...r, applies: r.applies.join("\n"), high: r.high.join("\n"), medium: r.medium.join("\n"), ok: r.ok.join("\n") });
 
 export function validateRules(rules: Rule[]): string[] {
   const errs: string[] = [];
@@ -60,7 +68,7 @@ export function signoffBlockers(a: { clauses: Clause[]; findings: Record<string,
   if (noReason) out.push(`${noReason} high-risk clause${noReason > 1 ? "s" : ""} accepted without a written reason.`);
   const noOv = a.clauses.filter((c) => a.reviews[c.id]?.override && a.reviews[c.id].override !== a.findings[c.id]?.rating && !a.reviews[c.id].note.trim()).length;
   if (noOv) out.push(`${noOv} changed rating${noOv > 1 ? "s" : ""} need a note saying why.`);
-  if (!a.reviewer.trim()) out.push("Enter your name as the reviewer.");
+  if (!a.reviewer.trim()) out.push("Sign in to sign off.");
   else if (!a.confirmed) out.push("Tick the confirmation that you read every flagged clause.");
   return out;
 }

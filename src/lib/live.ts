@@ -1,5 +1,5 @@
 import type { Clause, Finding, Rating, Rule } from "./types";
-import { completeChat, extractJSON, type LLMConfig } from "./llm";
+import { extractJSON, streamChat, type LLMConfig } from "./llm";
 import { locateQuote } from "./parse";
 
 export function buildMessages(clauses: Clause[], rules: Rule[]) {
@@ -28,7 +28,9 @@ export function parseLive(reply: string, clauses: Clause[], rules: Rule[]): Find
   });
 }
 
-export async function reviewLive(cfg: LLMConfig, clauses: Clause[], rules: Rule[], signal?: AbortSignal): Promise<Finding[]> {
-  const reply = await completeChat(cfg, buildMessages(clauses, rules), signal);
+/** Streams the model's answer; `onProgress` gets the characters received so far. Nothing is saved until the whole reply has parsed. */
+export async function reviewLive(cfg: LLMConfig, clauses: Clause[], rules: Rule[], signal?: AbortSignal, onProgress?: (text: string) => void): Promise<Finding[]> {
+  let reply = "";
+  for await (const part of streamChat(cfg, buildMessages(clauses, rules), signal)) { reply += part; onProgress?.(reply); }
   return parseLive(reply, clauses, rules);
 }

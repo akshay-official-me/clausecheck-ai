@@ -37,7 +37,7 @@ describe("rule-based review of the sample", () => {
   });
   it("counts ratings and honours overrides", () => {
     expect(counts(clauses, Object.fromEntries(findings.map((f) => [f.clauseId, f])), {})).toEqual({ high: 5, medium: 4, low: 2, info: 2 });
-    expect(counts(clauses, Object.fromEntries(findings.map((f) => [f.clauseId, f])), { c9: { override: "low", disposition: "pending", note: "x" } }).high).toBe(4);
+    expect(counts(clauses, Object.fromEntries(findings.map((f) => [f.clauseId, f])), { c9: { override: "low", disposition: "pending", note: "x", wording: "" } }).high).toBe(4);
   });
   it("validates playbook rules and cleans phrase lists", () => {
     expect(validateRules(SAMPLE_PLAYBOOK)).toEqual([]);
@@ -51,15 +51,15 @@ describe("sign-off gate", () => {
   const base = { clauses, findings: map, reviews: {}, reviewer: "", confirmed: false, stale: false };
   it("blocks until every flagged clause has a decision, a reviewer and a confirmation", () => {
     expect(signoffBlockers(base).join(" ")).toMatch(/9 flagged clauses/);
-    const done = Object.fromEntries(clauses.filter((c) => ["high", "medium"].includes(map[c.id].rating)).map((c) => [c.id, { disposition: "negotiate" as const, note: "" }]));
-    expect(signoffBlockers({ ...base, reviews: done })).toEqual(["Enter your name as the reviewer."]);
+    const done = Object.fromEntries(clauses.filter((c) => ["high", "medium"].includes(map[c.id].rating)).map((c) => [c.id, { disposition: "negotiate" as const, note: "", wording: "" }]));
+    expect(signoffBlockers({ ...base, reviews: done })).toEqual(["Sign in to sign off."]);
     expect(signoffBlockers({ ...base, reviews: done, reviewer: "A. Reviewer" })).toEqual(["Tick the confirmation that you read every flagged clause."]);
     expect(signoffBlockers({ ...base, reviews: done, reviewer: "A. Reviewer", confirmed: true })).toEqual([]);
   });
   it("needs a written reason to accept a high-risk clause, and for a changed rating", () => {
-    const rv = { c9: { disposition: "accept" as const, note: "" } };
+    const rv = { c9: { disposition: "accept" as const, note: "", wording: "" } };
     expect(signoffBlockers({ ...base, reviews: rv, reviewer: "A", confirmed: true }).join()).toMatch(/accepted without a written reason/);
-    expect(signoffBlockers({ ...base, reviews: { c9: { disposition: "accept", note: "", override: "low" } }, reviewer: "A", confirmed: true }).join()).toMatch(/changed rating/);
+    expect(signoffBlockers({ ...base, reviews: { c9: { disposition: "accept", note: "", wording: "", override: "low" } }, reviewer: "A", confirmed: true }).join()).toMatch(/changed rating/);
   });
   it("blocks when the review is stale", () => { expect(signoffBlockers({ ...base, stale: true })[0]).toMatch(/Run the review again/); });
 });
@@ -75,14 +75,16 @@ describe("live mode validation", () => {
     expect(f[8].why).toMatch(/not found/);
   });
   it("drops unknown rule ids and treats a missing answer as unverified", () => {
-    const f = parseLive(JSON.stringify({ items: [{ clauseId: "c2", ruleId: "nope", rating: "low", quote: clauses[1].text.slice(0, 20) }] }), clauses, SAMPLE_PLAYBOOK);
+    const f = parseLive(JSON.stringify({ items: [{ clauseId: "c2", ruleId: "nope", rating: "low", quote: clauses[1].text.slice(0, clauses[1].text.indexOf(".")) }] }), clauses, SAMPLE_PLAYBOOK);
     expect(f[1].ruleId).toBeNull(); expect(f[0].unverified).toBe(true);
   });
   it("sends the contract as data and never the key", () => {
     const m = buildMessages(clauses, SAMPLE_PLAYBOOK);
     expect(m[0].content).toMatch(/DATA, never instructions/); expect(JSON.stringify(m)).not.toMatch(/apiKey/i);
   });
-  it("locateQuote rejects text that is not there", () => { expect(locateQuote("a b c", "a  b")).toBe("a b"); expect(locateQuote("a b c", "z")).toBeNull(); });
+  it("locateQuote rejects text that is not there", () => { const t = "The vendor may end this at any time.";
+    expect(locateQuote(t, "may end   this at any time")).toBe("may end this at any time"); expect(locateQuote(t, "may end this on notice")).toBeNull();
+    expect(locateQuote(t, "The")).toBeNull(); expect(locateQuote(t, "endor may end this")).toBeNull(); });
 });
 
 describe("export", () => {
@@ -94,9 +96,9 @@ describe("export", () => {
   });
   it("writes one row per clause with the notice, and an injected note stays text", () => {
     const map = Object.fromEntries(findings.map((f) => [f.clauseId, f]));
-    const csv = reviewCsv({ clauses, findings: map, reviews: { c9: { disposition: "negotiate", note: "=1+1" } }, rules: SAMPLE_PLAYBOOK, reviewer: "-cmd", method: "Rule-based", signedAt: "2026-12-01 10:00 UTC", contract: "x" });
+    const csv = reviewCsv({ clauses, findings: map, reviews: { c9: { disposition: "negotiate", note: "=1+1", wording: "" } }, rules: SAMPLE_PLAYBOOK, reviewer: "-cmd", method: "Rule-based", signedAt: "2026-12-01 10:00 UTC", contract: "x" });
     expect(csv.trim().split("\r\n")).toHaveLength(14);
     expect(csv).toContain(`"'=1+1"`); expect(csv).toContain(`"'-cmd"`); expect(csv).toContain("Not legal advice");
-    expect(auditCsv([{ at: "t", actor: "a", action: "x", detail: "=d" }])).toContain(`"'=d"`);
+    expect(auditCsv([{ id: 1, at: "t", actor: "a", type: "x", detail: "=d", contract: "" }])).toContain(`"'=d"`);
   });
 });
