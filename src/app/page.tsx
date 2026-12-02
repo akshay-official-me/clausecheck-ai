@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { Icon, RiskGlyph } from "@/components/kit/icons";
 import { SiteShell } from "@/components/kit/site-shell";
