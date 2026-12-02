@@ -1,6 +1,7 @@
-import { allowed, emptyCompose, emptyReview, isDay, isObj, me, MAX, RATINGS, ROLE_LABEL, safeName, sampleRules, type Compose, type Permission, type Role, type State } from "./db";
+import { allowed, emptyCompose, emptyReview, isDay, isObj, me, MAX, RATINGS, ROLE_LABEL, safeName, parseState, sampleRules, type Compose, type Permission, type Role, type State } from "./db";
 import { activeRules, blockersFor, clausesOf, decisionBasis, fingerprint, reviewOf, untieDecisions } from "./derive";
 import { parseContract } from "./parse";
+import { ensureWorkspace } from "./seed";
 import { effective, phraseProblem, RATING_LABEL, validateRules, toRule } from "./review";
 import type { Clause, ClauseReview, Contract, Disposition, EngineInfo, Finding, Rating, Rule, RuleRow } from "./types";
 
@@ -50,6 +51,9 @@ export function voidStale(s: State): State {
   }
   return out;
 }
+
+/** Every read of saved data goes through here, so damaged data can never show an old decision or sign-off as current. */
+export const loadState = (raw: string | null): State => voidStale(ensureWorkspace(parseState(raw)));
 
 const put = (s: State, c: Contract): State => ({ ...s, contracts: { ...s.contracts, [c.id]: c } });
 function open(s: State, id: string, p: Permission = "edit"): { c: Contract } | { error: string } {

@@ -1,8 +1,7 @@
 "use client";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { KEY, parseState, type State } from "./db";
-import { ensureWorkspace } from "./seed";
-import { voidStale } from "./actions";
+import { loadState, voidStale } from "./actions";
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => { listeners.add(cb); window.addEventListener("storage", cb); return () => { listeners.delete(cb); window.removeEventListener("storage", cb); }; };
@@ -20,7 +19,7 @@ function write(next: State) {
   } catch { memory = text; }
   listeners.forEach((l) => l());
 }
-const load = () => ensureWorkspace(parseState(read()));
+const load = () => loadState(read());
 
 /** The saved workspace as it is right now, for checks made at the moment of a click. */
 export const latest = () => load();
@@ -28,7 +27,7 @@ export const latest = () => load();
 /** Workspace state in localStorage. Returns null until the browser has hydrated (render a skeleton). */
 export function useDb(): [State | null, (f: (s: State) => State) => void] {
   const raw = useSyncExternalStore(subscribe, () => read() ?? "", () => null);
-  const state = useMemo(() => (raw === null ? null : ensureWorkspace(parseState(raw || null))), [raw]);
+  const state = useMemo(() => (raw === null ? null : loadState(raw || null)), [raw]);
   const update = useCallback((f: (s: State) => State) => write(voidStale(f(load()))), []);
   return [state, update];
 }
