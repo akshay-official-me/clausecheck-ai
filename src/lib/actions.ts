@@ -1,5 +1,5 @@
 import { allowed, emptyCompose, emptyReview, isDay, isObj, me, MAX, RATINGS, ROLE_LABEL, safeName, sampleRules, type Compose, type Permission, type Role, type State } from "./db";
-import { activeRules, blockersFor, clausesOf, fingerprint, reviewOf } from "./derive";
+import { activeRules, blockersFor, clausesOf, decisionBasis, fingerprint, reviewOf, untieDecisions } from "./derive";
 import { parseContract } from "./parse";
 import { effective, phraseProblem, RATING_LABEL, validateRules, toRule } from "./review";
 import type { Clause, ClauseReview, Contract, Disposition, EngineInfo, Finding, Rating, Rule, RuleRow } from "./types";
@@ -35,8 +35,13 @@ export const signoffHolds = (s: State, c: Contract) => !!c.signoff && c.signoff.
  */
 export function voidStale(s: State): State {
   let out = s;
-  for (const c of Object.values(s.contracts)) {
-    if (!c.signoff || signoffHolds(s, c)) continue;
+  for (const saved of Object.values(s.contracts)) {
+    const { c, dropped } = untieDecisions(saved);
+    if (dropped.length) {
+      out = put(out, c);
+      for (const x of dropped) out = addAudit(out, c.id, "decision withdrawn", `${label(x)}: asked for again because it was made on other wording or another rating`);
+    }
+    if (!c.signoff || signoffHolds(out, c)) continue;
     const next = { ...c };
     delete next.signoff;
     out = { ...out, contracts: { ...out.contracts, [c.id]: next } };
@@ -166,6 +171,8 @@ function change(s: State, ref: Ref, p: Permission, f: (r: ClauseReview, x: Claus
   let changed = false;
   for (const k of ["override", "disposition", "note", "wording"] as const) if (next[k] !== was[k]) { next[`${k}Rev`] = s.nextId; changed = true; }
   if (!changed) return { s };
+  if (next.disposition === "pending") delete next.decidedOn;
+  else if (next.disposition !== was.disposition) next.decidedOn = decisionBasis(clause, finding, next);
   const out = put(s, { ...o.c, reviews: { ...o.c.reviews, [ref.k]: next } });
   const last = s.audit[s.audit.length - 1];
   const text = detail(clause, next);
@@ -236,8 +243,10 @@ export function mergeReviews(old: Contract, text: string, findings: Finding[]): 
     const keep = unchanged && !!old.findings[b.id] && sameFinding(old.findings[b.id], by[a.id]);
     if (keep) return [a.id, was];
     const next: ClauseReview = { ...was, disposition: "pending" };
-    if (was.disposition !== "pending") { lost.push(`${label(b)}: decision (${WORD[was.disposition]})`); delete next.dispositionRev; }
-    if (!unchanged && was.override) { lost.push(`${label(b)}: your rating (${RATING_LABEL[was.override]})`); delete next.override; delete next.overrideRev; }
+    delete next.dispositionRev; delete next.decidedOn;
+    if (was.disposition !== "pending") lost.push(`${label(b)}: decision (${WORD[was.disposition]})`);
+    // On changed words an older rating, and any undo of a rating, no longer applies.
+    if (!unchanged) { if (was.override) lost.push(`${label(b)}: your rating (${RATING_LABEL[was.override]})`); delete next.override; delete next.overrideRev; }
     return [a.id, next];
   }));
   for (const b of before) if (!used.has(b.id) && touched(reviewOf(old, b.id))) { const r = reviewOf(old, b.id); lost.push(`${label(b)}: removed with ${[r.note && "your note", r.wording && "your proposed wording", r.disposition !== "pending" && "your decision", r.override && "your rating"].filter(Boolean).join(", ")}`); }
@@ -378,7 +387,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const keyed = (v: unknown): v is { id: unknown }[] => Array.isArray(v) && v.every((x) => isObj(x) && "id" in x);
 /** Fields that only make sense together, each with the stamp of its last change. */
 function unitsOf(v: Record<string, unknown>): string[][] {
-  if ("disposition" in v) return [["override", "overrideRev"], ["disposition", "dispositionRev"], ["note", "noteRev"], ["wording", "wordingRev"]];
+  if ("disposition" in v) return [["override", "overrideRev"], ["disposition", "dispositionRev", "decidedOn"], ["note", "noteRev"], ["wording", "wordingRev"]];
   if ("findings" in v) return [["title", "counterparty", "kind", "date", "detailsRev"], ["archived", "archivedRev"], ["starred", "starredRev"]];
   if ("fallback" in v && "applies" in v && typeof v.applies === "string") return [["topic", "enabled", "applies", "high", "medium", "ok", "standard", "risk", "fallback", "rev"]];
   if ("email" in v) return [["role", "roleRev"]];

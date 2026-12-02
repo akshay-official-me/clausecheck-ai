@@ -16,6 +16,8 @@ export type ClauseReview = {
   override?: Rating; disposition: Disposition; note: string;
   /** Wording a person proposes instead of the clause. */
   wording: string;
+  /** The clause words and rating a decision was made on. A decision without a match is asked for again. */
+  decidedOn?: string;
   /** Stamp of the last change to each field, so undo can tell "changed back" from "never changed". */
   overrideRev?: number; dispositionRev?: number; noteRev?: number; wordingRev?: number;
 };

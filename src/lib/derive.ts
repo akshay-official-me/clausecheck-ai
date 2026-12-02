@@ -18,6 +18,24 @@ function hash(s: string) {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
+/** Everything a decision answers: the clause's words, the tool's finding and the rating in force. */
+export function decisionBasis(x: Clause, f: Finding, r: ClauseReview): string {
+  const body = JSON.stringify([x.title, x.text.replace(/\s+/g, " ").trim(), f.ruleId, f.rating, f.quote, !!f.unverified, effective(f, r)]);
+  return `${body.length.toString(36)}-${hash(body)}`;
+}
+/** Returns every decision that no longer matches its clause and rating to "pending". Notes and wording stay. */
+export function untieDecisions(c: Contract): { c: Contract; dropped: Clause[] } {
+  const dropped: Clause[] = [], reviews = { ...c.reviews };
+  for (const x of clausesOf(c)) {
+    const r = reviewOf(c, x.id), f = c.findings[x.id];
+    if (r.disposition === "pending" || (f && r.decidedOn === decisionBasis(x, f, r))) continue;
+    const next: ClauseReview = { ...r, disposition: "pending" };
+    delete next.dispositionRev; delete next.decidedOn;
+    reviews[x.id] = next;
+    dropped.push(x);
+  }
+  return { c: dropped.length ? { ...c, reviews } : c, dropped };
+}
 /** Fingerprint of everything a sign-off covers: the words, the findings, the decisions and the rules used. */
 export function fingerprint(c: Contract): string {
   const clauses = clausesOf(c);

@@ -1,6 +1,6 @@
 // The sample workspace. Northfield Dental Group and every other party here is fictional: all people, companies and numbers are invented.
 import { emptyState, type AuditEntry, type Member, type State } from "./db";
-import { activeRules, clausesOf, fingerprint, openClauses } from "./derive";
+import { decisionBasis, activeRules, clausesOf, fingerprint, openClauses } from "./derive";
 import { parseContract } from "./parse";
 import { effective, reviewAll } from "./review";
 import { SAMPLE_CONTRACT, SAMPLE_TITLE } from "./sample";
@@ -75,7 +75,8 @@ function build(s: State, p: Past): Contract {
   const open = openClauses(c);
   open.slice(0, p.decide === "all" ? open.length : p.decide ?? 0).forEach((x) => {
     const d: Disposition = effective(findings[x.id]) === "high" ? "escalate" : "negotiate";
-    c.reviews[x.id] = { disposition: d, note: NOTE[d], wording: "" };
+    const r = { disposition: d, note: NOTE[d], wording: "" };
+    c.reviews[x.id] = { ...r, decidedOn: decisionBasis(x, findings[x.id], r) };
   });
   if (p.signed) c.signoff = { by: "Sam Oduya", byId: "u-sam", at: `${p.date}T15:00:00.000Z`, print: fingerprint(c) };
   c.archived = !!p.archived;

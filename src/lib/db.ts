@@ -83,6 +83,7 @@ function review(raw: unknown): ClauseReview {
   return {
     ...(isRating(r.override) ? { override: r.override } : {}),
     disposition: DISPOSITIONS.includes(r.disposition as Disposition) ? (r.disposition as Disposition) : "pending",
+    ...(typeof r.decidedOn === "string" ? { decidedOn: r.decidedOn.slice(0, 40) } : {}),
     note: str(r.note, "", MAX.note), wording: str(r.wording, "", MAX.wording),
     ...rev("overrideRev", r.overrideRev), ...rev("dispositionRev", r.dispositionRev), ...rev("noteRev", r.noteRev), ...rev("wordingRev", r.wordingRev),
   };
