@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LimitedInput } from "@/components/app/limited";
 import { ResetDialog, RoleNote } from "@/components/app/parts";
 import { useAct, useWorkspace } from "@/components/app/workspace";
@@ -18,8 +18,14 @@ export default function SettingsPage() {
   const [seen, setSeen] = useState(JSON.stringify(s.settings));
   const [resetting, setResetting] = useState(false);
   if (seen !== JSON.stringify(s.settings)) { setSeen(JSON.stringify(s.settings)); setForm(s.settings); }
-  // Saved on leaving a box, so typed text is not lost by moving to another page.
-  const save = () => { if (admin && form.workspace.trim() && (form.workspace !== s.settings.workspace || form.party !== s.settings.party)) act((x) => saveSettings(x, form), "Settings saved", true); };
+  // Saved on leaving a box or the page (browser Back fires no blur), so typed text is not lost.
+  const save = () => {
+    const next = { ...form, workspace: form.workspace.trim() ? form.workspace : s.settings.workspace };
+    if (admin && (next.workspace !== s.settings.workspace || next.party !== s.settings.party)) act((x) => saveSettings(x, next), "Settings saved", true);
+  };
+  const onLeave = useRef(save);
+  useEffect(() => { onLeave.current = save; });
+  useEffect(() => () => onLeave.current(), []);
   const set = (p: Partial<Settings>) => setForm((x) => ({ ...x, ...p }));
   return (
     <>
