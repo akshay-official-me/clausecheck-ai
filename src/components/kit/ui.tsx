@@ -11,7 +11,7 @@ export function Button({ variant = "primary", className, ...p }: ButtonHTMLAttri
       className={cn(
         "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold tracking-tight disabled:cursor-not-allowed disabled:opacity-45",
         variant === "primary" && "bg-primary text-primary-foreground hover:opacity-85",
-        variant === "marker" && "border border-foreground bg-card text-foreground shadow-[3px_3px_0_0_var(--marker)] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0_0_var(--marker)]",
+        variant === "marker" && "border border-primary/60 bg-card text-primary hover:bg-muted",
         variant === "outline" && "border border-foreground/30 bg-card hover:border-foreground/70 hover:bg-muted",
         variant === "ghost" && "hover:bg-muted",
         variant === "danger" && "border border-signal/60 bg-marker/10 text-signal hover:bg-marker/20",
@@ -25,7 +25,7 @@ export function Chip({ tone = "plain", className, ...p }: HTMLAttributes<HTMLSpa
     <span
       {...p}
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 font-mono text-[11px] font-medium",
         tone === "plain" && "border-border bg-muted text-muted-foreground",
         tone === "amber" && "border-amber/50 bg-amber/10 text-amber",
         tone === "ok" && "border-ok/50 bg-ok/10 text-ok",
@@ -78,7 +78,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
   }, [open]);
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} aria-label={title}
-      className={cn("m-auto max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] overflow-y-auto rounded-xl border border-foreground/40 bg-card p-0 text-foreground shadow-[6px_6px_0_0_var(--marker)] backdrop:bg-black/55", wide ? "max-w-2xl" : "max-w-md")}>
+      className={cn("m-auto max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] overflow-y-auto rounded-xl border border-foreground/40 bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/55", wide ? "max-w-2xl" : "max-w-md")}>
       {open && <div className="p-5"><div className="mb-3 flex items-start justify-between gap-3"><h2 className="text-xl">{title}</h2>
         <button type="button" onClick={onClose} aria-label="Close dialog" className="-m-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-muted"><IconClose /></button></div>{children}</div>}
     </dialog>

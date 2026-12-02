@@ -1,5 +1,5 @@
 import Link from "next/link";
-/** Small dependency-free charts drawn from app data. Ink for done, marker pink for what is open, hatched amber for overdue. */
+/** Small dependency-free charts drawn from app data. Fills differ by pattern as well as colour. */
 export function Fig({ title, note, children, table }: { title: string; note?: string; children: React.ReactNode; table?: { head: string[]; rows: (string | number)[][] } }) {
   return (
     <figure className="ticket min-w-0 p-4 pl-5">
@@ -19,7 +19,7 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
     </figure>
   );
 }
-const FILL = ["var(--foreground)", "var(--marker)", "repeating-linear-gradient(135deg, var(--amber) 0 4px, transparent 4px 7px)"];
+const FILL = ["var(--risk-high)", "repeating-linear-gradient(135deg, var(--risk-medium) 0 4px, transparent 4px 7px)", "var(--primary)"];
 export function Legend({ names }: { names: string[] }) {
   return <ul className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">{names.map((n, i) => <li key={n} className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm border border-foreground/20" style={{ background: FILL[i] }} />{n}</li>)}</ul>;
 }
@@ -45,7 +45,7 @@ export function Stat({ label, value, sub, href }: { label: string; value: string
       <p className="kicker">{label}</p>
       <p className="mt-1 font-display text-3xl font-bold">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
-      {href && <Link href={href} className="mt-1 inline-flex min-h-11 min-w-11 items-center text-sm font-semibold underline decoration-marker decoration-2 underline-offset-4">View<span className="sr-only"> {label}</span></Link>}
+      {href && <Link href={href} className="mt-1 inline-flex min-h-11 min-w-11 items-center text-sm font-semibold underline decoration-primary decoration-2 underline-offset-4">View<span className="sr-only"> {label}</span></Link>}
     </div>
   );
 }

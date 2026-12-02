@@ -25,7 +25,7 @@ export function AIModePanel({ demoText, liveText }: { demoText?: string; liveTex
       </div>
       {s.mode === "demo" ? (
         <p className="mt-3 text-xs text-muted-foreground">
-          {demoText ?? "Demo mode replays realistic pre-recorded runs on sample data. No key, no cost, works for everyone."}
+          {demoText ?? "Demo mode uses a rule-based matcher that looks for your playbook's phrases. It is not an AI model. No key, no cost."}
         </p>
       ) : (
         <div className="mt-3 space-y-2">
