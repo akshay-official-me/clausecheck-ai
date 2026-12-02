@@ -1,5 +1,7 @@
 # PROGRESS
-Done: clausecheck-ai demo #8 built from template. Rule-based demo mode, editable playbook, exact-quote evidence, sign-off gate, audit log, safe CSV, print report, BYOK with quote verification. Design review screenshots in docs/design-review/.
-Gates: lint clean, 19 unit tests, build OK (out/), e2e 26 passed (4 axe tests skipped in Firefox by design), axe 0 and 44px targets at 360 and 1280 px, light and dark.
-Next: QA review; Tech Lead pushes and deploys.
-Unverified: live BYOK against a real provider key (mocked tests only); WebKit; Lighthouse; print layout checked by CSS only, not on paper.
+Done: upgraded to a multi-page workspace (landing, demo sign-in, overview, library, new review, contract view, decision queue, playbook, analytics, activity, team, integrations, billing, settings, share). Research in research/COMPETITORS.md.
+Gates (2 Dec 2026): lint, tsc, 42 unit, build, e2e 40 passed + 4 skipped (axe is Chromium-only), npm audit 0.
+Next: QA re-test.
+Decisions: browser-only (localStorage clausecheck:v2), no backend; no maxLength attributes, use LimitedInput/LimitedArea/LongText so long paste is refused whole; exports only through releasable(); AI key in memory only.
+Gotcha: this host sets NODE_ENV=production, so use `npm install --include=dev`; delete .next if postcss resolution is stale.
+Unverified: live BYOK with a real key; Safari/WebKit; screen readers; real phone; paper print.
