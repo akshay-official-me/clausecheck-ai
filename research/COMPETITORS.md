@@ -41,7 +41,7 @@ listings linked below. Inspiration only: no competitor text, brand or layout is 
 | Feature | LegalOn | Ivo | Spellbook | goHeather | Juro | DocJuris | ClauseCheck (after upgrade) |
 |---|---|---|---|---|---|---|---|
 | Playbook review | Yes | Yes | Yes | Yes (annual) | ? | Yes | Yes, plain-words editable rules |
-| Redlining in Word/Docs | Yes | Yes | Yes | ? | own editor | Yes | No: proposed wording + word-level compare |
+| Redlining in Word/Docs | Yes | Yes | Yes | ? | own editor | Yes | No: proposed wording box only, no compare |
 | Repository and search | Yes | Yes | ? | ? | Yes | ? | Yes, this browser only |
 | Approvals / sign-off | ? | ? | ? | ? | Yes | ? | Yes, withdraws itself on change |
 | Exact quote proven present before a rating | ? | ? | ? | ? | ? | ? | Yes, enforced in code |
