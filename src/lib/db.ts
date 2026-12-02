@@ -112,7 +112,7 @@ function contract(raw: unknown): Contract | null {
   const own = (o: Obj, k: string) => (Object.hasOwn(o, k) ? o[k] : undefined);
   const e = obj(raw.engine);
   return {
-    id: raw.id, title: str(raw.title, "Untitled contract", MAX.title), counterparty: str(raw.counterparty, "", MAX.counterparty), kind: str(raw.kind, "Other", MAX.kind),
+    id: raw.id, title: str(raw.title, "", MAX.title).trim() || "Untitled contract", counterparty: str(raw.counterparty, "", MAX.counterparty), kind: str(raw.kind, "Other", MAX.kind),
     date: isDay(raw.date) ? raw.date : "2026-12-01", text, ...(typeof raw.textEdit === "string" ? { textEdit: raw.textEdit.slice(0, MAX.chars) } : {}),
     findings: Object.fromEntries(clauses.map((c) => [c.id, finding(own(savedF, c.id), c.id, c.text, rules)])),
     reviews: Object.fromEntries(clauses.map((c) => [c.id, review(own(savedR, c.id))])),

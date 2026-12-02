@@ -59,3 +59,19 @@ describe("a decision is tied to the clause text it was made on", () => {
   });
 });
 
+describe("a damaged signed contract does not read as signed", () => {
+  it("loses the sign-off on load", () => {
+    const j = JSON.parse(JSON.stringify(base()));
+    j.contracts["c-nda"].findings.c1.quote = "not in the text";
+    const s = A.loadState(JSON.stringify(j));
+    expect(s.contracts["c-nda"].signoff).toBeUndefined();
+    expect(statusOf(s, s.contracts["c-nda"])).not.toBe("signed off");
+  });
+});
+describe("empty saved title", () => {
+  it("reads as Untitled contract", () => {
+    const j = JSON.parse(JSON.stringify(base()));
+    j.contracts[MSA].title = "  ";
+    expect(parseState(JSON.stringify(j)).contracts[MSA].title).toBe("Untitled contract");
+  });
+});
