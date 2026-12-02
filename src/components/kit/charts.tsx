@@ -24,7 +24,7 @@ export function Legend({ names }: { names: string[] }) {
   return <ul className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">{names.map((n, i) => <li key={n} className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm border border-foreground/20" style={{ background: FILL[i] }} />{n}</li>)}</ul>;
 }
 /** Horizontal stacked bars. Each row's parts follow the legend order; the total is printed at the end. */
-export function Bars({ rows, label }: { rows: { label: string; parts: number[] }[]; label: string }) {
+export function Bars({ rows, label }: { rows: { label: string; parts: number[]; fill?: string }[]; label: string }) {
   const sum = (p: number[]) => p.reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...rows.map((r) => sum(r.parts)));
   return (
@@ -32,7 +32,7 @@ export function Bars({ rows, label }: { rows: { label: string; parts: number[] }
       {rows.map((r, k) => (
         <li key={k} className="grid grid-cols-[minmax(0,7rem)_1fr_2rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_2rem]">
           <span className="truncate" title={r.label}>{r.label}</span>
-          <span className="flex h-3.5" aria-hidden>{r.parts.map((n, i) => n > 0 && <span key={i} className="sweep block h-3.5 first:rounded-l-sm last:rounded-r-sm" style={{ width: `${(n / max) * 100}%`, background: FILL[i] }} />)}</span>
+          <span className="flex h-3.5" aria-hidden>{r.parts.map((n, i) => n > 0 && <span key={i} className="sweep block h-3.5 first:rounded-l-sm last:rounded-r-sm" style={{ width: `${(n / max) * 100}%`, background: r.fill ?? FILL[i] }} />)}</span>
           <span className="text-right font-mono text-xs font-semibold">{sum(r.parts)}<span className="sr-only">: {r.parts.join(", ")}</span></span>
         </li>
       ))}

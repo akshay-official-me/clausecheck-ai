@@ -3,7 +3,7 @@ import { useState } from "react";
 import { IconCheck, IconCopy, IconDownload, IconPrint } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
 import { Button, Card, Confirm } from "@/components/kit/ui";
-import { contractHref, releasable, signOff, withdrawSignoff } from "@/lib/actions";
+import { contractHref, logExport, releasable, signOff, withdrawSignoff } from "@/lib/actions";
 import { formatTime } from "@/lib/dates";
 import { allowed, me } from "@/lib/db";
 import { blockersFor, clausesOf, fingerprint, openClauses } from "@/lib/derive";
@@ -30,10 +30,11 @@ export function SignoffPanel({ c }: { c: Contract }) {
   const can = allowed(s, "decide") && !c.archived;
   const blockers = blockersFor(s, c, me(s)?.name ?? "", confirmed);
   const open = openClauses(c);
-  const release = (go: (x: Contract) => void) => {
+  const release = (what: string, go: (x: Contract) => void) => {
     const x = releasable(latest(), c.id, print);
     if (!x) return toast("Not exported: the sign-off no longer covers this contract. Check it and sign off again.", { bad: true });
     go(x);
+    act((st) => logExport(st, c.id, what));
   };
   const name = slug(c.title);
   if (c.signoff) return (
@@ -43,10 +44,10 @@ export function SignoffPanel({ c }: { c: Contract }) {
         <p className="mt-1 text-sm">By <b>{c.signoff.by}</b> on {formatTime(c.signoff.at)}. {c.engine.label}.</p>
         <p className="mt-1 text-xs text-muted-foreground">Any change to the contract, a decision, a note, the wording or the playbook withdraws this. {NOT_LEGAL_ADVICE}</p>
         <div className="no-print mt-3 flex flex-wrap gap-2">
-          <Button onClick={() => release((x) => download(`${name}.csv`, reviewCsv(exportOf(x)), "text/csv"))}><IconDownload />Review CSV</Button>
-          <Button variant="outline" onClick={() => release((x) => download(`${name}.md`, reviewMemo(x), "text/markdown"))}><IconDownload />Memo (Markdown)</Button>
-          <Button variant="outline" onClick={() => release(() => window.print())}><IconPrint />Print or PDF</Button>
-          <Button variant="outline" onClick={() => release(async (x) => {
+          <Button onClick={() => release("Review CSV exported", (x) => download(`${name}.csv`, reviewCsv(exportOf(x)), "text/csv"))}><IconDownload />Review CSV</Button>
+          <Button variant="outline" onClick={() => release("Memo exported", (x) => download(`${name}.md`, reviewMemo(x), "text/markdown"))}><IconDownload />Memo (Markdown)</Button>
+          <Button variant="outline" onClick={() => release("Print opened", () => window.print())}><IconPrint />Print or PDF</Button>
+          <Button variant="outline" onClick={() => release("Share link made", async (x) => {
             const data = encodeShare(summaryOf(x));
             if (!data) return toast("This contract is too large for a share link. Use the memo instead.", { bad: true });
             const url = `${window.location.origin}/share/#d=${data}`;

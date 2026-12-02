@@ -26,7 +26,7 @@ export default function Analytics() {
       <Note className="mt-3">These describe the sample and your own entries. They are not a measure of how accurate the matcher or any model is.</Note>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Fig title="Clauses by rating" note="After any change a person made." table={{ head: ["Rating", "Clauses"], rows: RATING_ORDER.map((r) => [RATING_LABEL[r], a.ratings[r]]) }}>
-          <Bars label="Clauses by rating" rows={RATING_ORDER.map((r) => ({ label: RATING_LABEL[r], parts: r === "high" ? [a.ratings[r]] : r === "medium" ? [0, a.ratings[r]] : [0, 0, a.ratings[r]] }))} />
+          <Bars label="Clauses by rating" rows={RATING_ORDER.map((r) => ({ label: RATING_LABEL[r], parts: [a.ratings[r]], fill: r === "medium" ? "repeating-linear-gradient(135deg, var(--risk-medium) 0 4px, transparent 4px 7px)" : `var(--risk-${r})` }))} />
         </Fig>
         <Fig title="Where the risk sits" note="High and medium clauses by playbook topic." table={{ head: ["Topic", "High", "Medium"], rows: a.topics.map((t) => [t.label, t.parts[0], t.parts[1]]) }}>
           {a.topics.length ? <><Legend names={["High", "Medium"]} /><Bars label="Risk by topic" rows={a.topics} /></> : <p className="text-sm text-muted-foreground">No high or medium clauses.</p>}

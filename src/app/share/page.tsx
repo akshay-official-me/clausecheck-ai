@@ -16,7 +16,7 @@ export default function SharePage() {
   return (
     <SiteShell name="ClauseCheck AI" tagline="Shared read-only summary" repo="https://github.com/akshay-official-me/clausecheck-ai">
       <div className="mx-auto max-w-3xl">
-        {hash === null ? <Skeleton className="h-64" /> : !x ? <Empty title="This link cannot be read" body="It may be incomplete or changed. Ask the sender for a new one." action={<Link href="/" className={linkCls}>About ClauseCheck</Link>} /> : (
+        {hash === null ? <Skeleton className="h-64" /> : !x ? <><h1 className="mb-4 text-3xl">Shared summary</h1><Empty title="This link cannot be read" body="It may be incomplete or changed. Ask the sender for a new one." action={<Link href="/" className={linkCls}>About ClauseCheck</Link>} /></> : (
           <>
             <p className="eyebrow">Read-only snapshot{x.sample ? " · fictional sample data" : ""}</p>
             <h1 className="mt-2 break-words text-3xl">{x.title}</h1>

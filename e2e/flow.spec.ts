@@ -28,6 +28,7 @@ test("sample contract: review, decide, sign off, export, share", async ({ page }
   await expect(page.getByText("Signed off", { exact: true }).first()).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Review CSV" }).click()]);
   expect(readFileSync(await dl.path(), "utf8")).toContain("proposed_wording");
+  expect((await saved(page)).audit.at(-1).type).toBe("exported");
   await page.getByRole("button", { name: "Share link" }).click();
   const link = (await page.getByTestId("share-link").innerText()).trim();
   await page.reload();

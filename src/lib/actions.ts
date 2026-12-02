@@ -287,6 +287,11 @@ export function releasable(s: State, id: string, seen: string): Contract | null 
   return signoffHolds(s, c) && c.signoff!.print === seen ? c : null;
 }
 
+export function logExport(s: State, id: string, what: string): Result {
+  if (!Object.hasOwn(s.contracts, id)) return fail(s, GONE);
+  return { s: addAudit(s, id, "exported", `${what} of ${s.contracts[id].title}`) };
+}
+
 /* ---------- playbook ---------- */
 function ruleProblem(r: RuleRow): string | null {
   const l = firstLong([["The topic", r.topic, MAX.topic], ["The standard position", r.standard, MAX.prose], ["Why it matters", r.risk, MAX.prose], ["The fallback wording", r.fallback, MAX.prose]]);
