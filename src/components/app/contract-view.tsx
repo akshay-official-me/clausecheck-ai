@@ -28,7 +28,7 @@ type Waiting = { run: Run & { text: string; from: string }; lost: string[] };
 
 export function ContractView({ id }: { id: string }) {
   const { s } = useWorkspace();
-  if (!Object.hasOwn(s.contracts, id)) return <Empty title="That contract is not here" body="It may have been deleted, or the link is old." action={<Link href="/app/contracts/" className={linkCls}>All contracts</Link>} />;
+  if (!Object.hasOwn(s.contracts, id)) return <><PageHeader title="Contract" /><Empty title="That contract is not here" body="It may have been deleted, or the link is old." action={<Link href="/app/contracts/" className={linkCls}>All contracts</Link>} /></>;
   return <View c={s.contracts[id]} />;
 }
 

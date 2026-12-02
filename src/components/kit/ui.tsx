@@ -56,7 +56,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
 export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
     <div className="dotbg rounded-xl border border-dashed border-foreground/30 p-8 text-center">
-      <p className="font-display text-xl font-semibold"><span className="mk">{title}</span></p>
+      <h2 className="text-xl font-semibold"><span className="mk">{title}</span></h2>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{body}</p>
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
