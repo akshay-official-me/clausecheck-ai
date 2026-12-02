@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useToast } from "@/components/kit/toast";
 import { Button, Chip, fieldCls, Field } from "@/components/kit/ui";
 import { IconCopy } from "@/components/kit/icons";
@@ -36,6 +37,8 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
   const ref = { c: c.id, k: clause.id };
   const flagged = needsDisposition(f, r);
   const decide = !c.archived && allowed(s, "decide"), edit = !c.archived && allowed(s, "edit");
+  // The note section opens by itself once; after that only the person closes it, so deleting its text cannot hide it mid-edit.
+  const [more, setMore] = useState(() => flagged || !!(r.note || r.wording || r.override));
   const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { toast("Copy was blocked by the browser. Select the text and copy it.", { bad: true }); } };
   return (
     <article id={clause.id} aria-labelledby={`${clause.id}-h`} data-r={rating} className="clause ticket scroll-mt-20 p-4 pl-5" style={{ borderLeftWidth: 5, borderLeftColor: `var(--risk-${rating})` }}>
@@ -70,7 +73,7 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
             className={cn("min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60", r.disposition === d ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>{text}</button>)}
         </div>
       )}
-      <details className="mt-2" open={flagged || !!(r.note || r.wording || r.override)}>
+      <details className="mt-2" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">{flagged ? "Your note, wording and rating" : "Change rating or add a note"}</summary>
         <div className="grid gap-3 md:grid-cols-2">
           <Field label={r.override || (flagged && r.disposition === "accept" && rating === "high") ? "Reviewer note (required)" : "Reviewer note"}><LimitedArea disabled={!edit} rows={3} limit={MAX.note} value={r.note} onValue={(v) => act((x) => setNote(x, ref, v))} className={fieldCls} /></Field>
