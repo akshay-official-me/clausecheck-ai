@@ -32,19 +32,19 @@ export default function Playbook() {
       <PageHeader title="Playbook" sub="The positions each contract is checked against. Saving a change asks every earlier review to run again before sign-off."
         actions={can ? <><Button disabled={!!editing} onClick={() => setEditing(BLANK)}>Add rule</Button><Button variant="outline" onClick={() => setRestoring(true)}>Restore sample</Button></> : undefined} />
       <RoleNote need="playbook" />
-      {can && editing && <Card className="mb-4" bar="var(--primary)"><h2 className="mb-2 text-xl">{editing.id === "new" ? "Add a rule" : `Edit rule: ${editing.topic}`}</h2><RuleForm key={editing.id} by={s.me!} rule={editing} onClose={() => { held = null; setEditing(null); }} /></Card>}
+      {can && editing && <Card className="mb-4" bar="var(--primary)"><h2 className="mb-2 text-xl">{editing.id === "new" ? "Add a rule" : `Edit rule: ${editing.topic}`}</h2><RuleForm key={editing.id} by={s.me!} rule={editing} onClose={() => { held = null; setEditing(null); }} />{editing.id !== "new" && <Button variant="ghost" className="mt-2" onClick={() => setRemoving(editing)}><IconTrash />Remove this rule</Button>}</Card>}
       {s.rules.length === 0 ? <Empty title="No rules" body="Add a rule, or restore the sample playbook." /> : (
-        <ul className="grid gap-3 md:grid-cols-2">{s.rules.map((r) => (
-          <li key={r.id}><Card className="h-full">
-            <div className="flex flex-wrap items-center gap-2"><h2 className="min-w-0 break-words text-lg">{r.topic}</h2><Chip tone={r.enabled ? "ok" : "plain"}>{r.enabled ? "On" : "Off"}</Chip></div>
-            <p className="mt-1 break-words text-sm">{r.standard}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{cleanList(r.high).length} red-flag · {cleanList(r.medium).length} watch · {cleanList(r.ok).length} protective phrases</p>
-            {can && <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="outline" disabled={!!editing} aria-label={`Edit ${r.topic}`} onClick={() => setEditing(r)}>Edit</Button>
-              <Button variant="ghost" aria-label={`Turn ${r.enabled ? "off" : "on"} ${r.topic}`} onClick={() => act((x) => saveRule(x, { ...r, enabled: !r.enabled }), r.enabled ? "Rule turned off" : "Rule turned on", true)}>{r.enabled ? "Turn off" : "Turn on"}</Button>
-              <Button variant="ghost" aria-label={`Remove ${r.topic}`} onClick={() => setRemoving(r)}><IconTrash />Remove</Button>
-            </div>}
-          </Card></li>))}</ul>
+        <div className="ticket overflow-hidden"><table className="rules w-full text-sm">
+          <caption className="sr-only">Playbook rules</caption>
+          <thead><tr><th scope="col" className="kicker">Rule</th><th scope="col" className="kicker">Standard position</th><th scope="col" className="kicker whitespace-nowrap">Red · watch · safe</th><th scope="col" className="kicker">In use</th></tr></thead>
+          <tbody>{s.rules.map((r) => (
+            <tr key={r.id}>
+              <th scope="row" className="break-words md:w-56">{can ? <button type="button" disabled={!!editing} aria-label={`Edit ${r.topic}`} onClick={() => { setEditing(r); window.scrollTo({ top: 0 }); }} className="min-h-11 text-left font-semibold underline decoration-marker underline-offset-4 disabled:no-underline">{r.topic}</button> : <span className="font-semibold">{r.topic}</span>}</th>
+              <td className="break-words">{r.standard}</td>
+              <td className="whitespace-nowrap font-mono text-xs"><span aria-label={`${cleanList(r.high).length} red-flag, ${cleanList(r.medium).length} watch, ${cleanList(r.ok).length} protective phrases`} role="img">{cleanList(r.high).length} · {cleanList(r.medium).length} · {cleanList(r.ok).length}</span><span aria-hidden className="ml-2 text-muted-foreground md:hidden">red · watch · safe phrases</span></td>
+              <td>{can ? <button type="button" role="switch" aria-checked={r.enabled} aria-label={`Use rule ${r.topic}`} onClick={() => act((x) => saveRule(x, { ...r, enabled: !r.enabled }), r.enabled ? "Rule turned off" : "Rule turned on", true)} className={`min-h-11 min-w-16 rounded-full border px-3 text-xs font-semibold ${r.enabled ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted"}`}>{r.enabled ? "On" : "Off"}</button> : <Chip tone={r.enabled ? "ok" : "plain"}>{r.enabled ? "On" : "Off"}</Chip>}</td>
+            </tr>))}</tbody>
+        </table></div>
       )}
       <section aria-labelledby="test-h" className="mt-6">
         <h2 id="test-h" className="text-xl">Try a clause</h2>
@@ -54,7 +54,7 @@ export default function Playbook() {
           <ul className="mt-2 space-y-2" aria-live="polite">{reviewAll(parsed.clauses, rules).map((f) => <li key={f.clauseId}><Card><div data-r={f.rating}><RiskBadge r={f.rating} /> <span className="text-sm font-semibold">{rules.find((r) => r.id === f.ruleId)?.topic ?? "No rule"}</span>{f.quote && <p className="clause-text mt-1 break-words"><mark className="q">{f.quote}</mark></p>}<p className="mt-1 text-sm">{f.why}</p></div></Card></li>)}</ul>
         ))}
       </section>
-      <Confirm open={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.topic}?`} yes="Remove rule" onYes={() => act((x) => removeRule(x, removing!.id), "Rule removed", true)}><p>Earlier reviews will need to run again.</p></Confirm>
+      <Confirm open={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.topic}?`} yes="Remove rule" onYes={() => { act((x) => removeRule(x, removing!.id), "Rule removed", true); held = null; setEditing(null); }}><p>Earlier reviews will need to run again.</p></Confirm>
       <Confirm open={restoring} onClose={() => setRestoring(false)} title="Restore the sample playbook?" yes="Restore sample" onYes={() => act((x) => restorePlaybook(x), "Sample playbook restored", true)}><p>Your rules and edits are replaced by the sample ones.</p></Confirm>
     </>
   );

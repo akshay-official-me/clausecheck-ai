@@ -56,8 +56,8 @@ test("hand-written text is kept across pages and reloads, and over-long text is 
   await page.goto("/app/playbook/");
   await page.getByRole("button", { name: "Add rule" }).click();
   await page.getByRole("textbox", { name: "Topic" }).fill("Half written rule");
-  await page.getByRole("link", { name: "Overview" }).first().click();
-  await page.getByRole("link", { name: "Playbook" }).first().click();
+  await page.getByRole("link", { name: /^Desk/ }).first().click();
+  await page.getByRole("link", { name: /^Playbook/ }).first().click();
   await expect(page.getByRole("textbox", { name: "Topic" })).toHaveValue("Half written rule");
 });
 
@@ -84,7 +84,7 @@ test("AI key is forgotten on provider switch and sign-out, and never saved", asy
   await page.getByRole("button", { name: /Account|Helen/ }).first().click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("button", { name: "Open the one-click demo account" }).click();
-  await page.getByRole("link", { name: "Settings" }).first().click();
+  await page.goto("/app/settings/");
   await expect(page.getByRole("radiogroup", { name: "AI mode" })).toBeVisible();
   if (await key.count()) await expect(key).toHaveValue("");
 });

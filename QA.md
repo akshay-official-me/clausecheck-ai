@@ -1,3 +1,17 @@
+# QA — clausecheck-ai auto-deploy (2026-12-05) — **PASS**
+Reviewer: QA & Security Engineer · commit `398ee7e` · live https://clausecheck-ai.pages.dev
+
+| Check | Result |
+|---|---|
+| Action run | [push to main](https://github.com/akshay-official-me/clausecheck-ai/actions/runs/47541605771): build + deploy succeeded, first attempt; 50 unit, 48 e2e (4 skipped) |
+| Live | 200; CSP (matches public/_headers), nosniff, X-Frame-Options, Referrer-Policy; home page identical to this run's deployment; all home-page scripts 200 |
+| Live smoke | demo sign-in → dashboard with clauses to decide |
+| Security | PR runs get no secrets (deploy gated to push on main); token permission read-only; no secret patterns or .env files in history; npm audit 0 |
+
+Shared workflow findings: /data/portfolio/_qa/autodeploy-QA-2026-12-05.md
+
+---
+
 # QA retest: ClauseCheck, live https://clausecheck-ai.pages.dev, commit b7df1b9
 
 **Verdict: PASS.** Both blockers, the medium and the 4 lows from a7a6912 are fixed on live; no blocking issue found. Checked 2 Dec 2026 (IST) by QA & Security Engineer.

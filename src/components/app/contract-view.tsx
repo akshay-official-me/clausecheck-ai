@@ -1,20 +1,20 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Icon, IconTrash } from "@/components/kit/icons";
+import { useState } from "react";
+import { Icon } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
 import { Button, Card, Confirm, Dialog, Empty, Field, fieldCls, linkCls, Note, PageHeader } from "@/components/kit/ui";
 import { applyRun, basisOf, contractHref, deleteContract, mergeReviews, saveTextEdit, setArchived, toggleStar, updateDetails, type Run } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime } from "@/lib/dates";
 import { allowed, KINDS, MAX } from "@/lib/db";
-import { clausesOf, isStale, openClauses, ratingCounts, statusOf } from "@/lib/derive";
-import { effective, RATING_LABEL, RATING_ORDER } from "@/lib/review";
+import { isStale, openClauses, statusOf } from "@/lib/derive";
 import { parseContract } from "@/lib/parse";
 import type { Contract } from "@/lib/types";
 import { latest } from "@/lib/use-db";
-import { ClauseCard } from "./clause-card";
+import { ActionsMenu } from "./actions-menu";
+import { ClauseReader } from "./clause-reader";
 import { LimitedInput } from "./limited";
 import { LongText } from "./long-text";
 import { RoleNote, SampleChip, StatusChip } from "./parts";
@@ -23,7 +23,6 @@ import { ReviewStatus, useReview } from "./use-review";
 import { useAct, useWorkspace } from "./workspace";
 
 const TABS = [["clauses", "Clauses"], ["text", "Contract text"], ["signoff", "Sign-off"], ["history", "History"]] as const;
-const FILTERS = [["all", "All"], ["open", "Needs decision"], ["high", "High"], ["medium", "Medium"]] as const;
 type Waiting = { run: Run & { text: string; from: string }; lost: string[] };
 
 export function ContractView({ id }: { id: string }) {
@@ -38,21 +37,16 @@ function View({ c }: { c: Contract }) {
   const toast = useToast();
   const router = useRouter();
   const params = useSearchParams();
+  const [last, setLast] = useState("");
   const tab = TABS.find(([k]) => k === params.get("tab"))?.[0] ?? "clauses";
-  const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const [details, setDetails] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const [waiting, setWaiting] = useState<Waiting | null>(null);
   const reviewer = useReview();
   const edit = allowed(s, "edit") && !c.archived;
-  const clauses = clausesOf(c);
-  const counts = ratingCounts(c);
   const open = openClauses(c);
   const stale = isStale(s, c);
-  const shown = clauses.filter((x) => filter === "all" || (filter === "open" ? open.some((o) => o.id === x.id) : effective(c.findings[x.id], c.reviews[x.id]) === filter));
-  // A citation link points at one clause; make sure it is on screen once the list is drawn.
-  useEffect(() => { const h = window.location.hash.slice(1); if (h) document.getElementById(h)?.scrollIntoView(); }, [tab]);
 
   const apply = (w: Waiting, agreed: string[]) => act((x) => applyRun(x, c.id, w.run, agreed), "Review replaced. Check it and decide again where asked.");
   const rerun = (useRules = false) => {
@@ -71,13 +65,17 @@ function View({ c }: { c: Contract }) {
     <>
       <PrintReport c={c} />
       <div className="no-print">
-        <PageHeader title={c.title} actions={<>
-          {allowed(s, "edit") && <Button variant="outline" aria-pressed={c.starred} onClick={() => act((x) => toggleStar(x, c.id))}><Icon name="star" size={16} filled={c.starred} />{c.starred ? "Starred" : "Star"}</Button>}
-          {edit && <Button variant="outline" onClick={() => setDetails(true)}>Edit details</Button>}
-          {allowed(s, "edit") && <Button variant="outline" onClick={() => act((x) => setArchived(x, [c.id], !c.archived), c.archived ? "Restored. A fresh sign-off is needed." : "Archived", true)}>{c.archived ? "Restore" : "Archive"}</Button>}
-          {allowed(s, "admin") && <Button variant="ghost" onClick={() => setDeleting(true)}><IconTrash />Delete</Button>}
-        </>} />
-        <p className="-mt-3 mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><StatusChip status={statusOf(s, c)} />{c.counterparty || "Other party not stated"} · {c.kind} · received {formatDate(c.date)}{c.isSample && <SampleChip />}</p>
+        <Link href="/app/contracts/" className="-mt-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline">← All contracts</Link>
+        <div className="flex items-start gap-3">
+          <h1 className="min-w-0 flex-1 break-words text-2xl sm:text-3xl">{c.title}</h1>
+          {allowed(s, "edit") && <ActionsMenu items={[
+            { label: c.starred ? "Remove star" : "Star", run: () => act((x) => toggleStar(x, c.id)) },
+            ...(edit ? [{ label: "Edit details", run: () => setDetails(true) }] : []),
+            { label: c.archived ? "Restore" : "Archive", run: () => act((x) => setArchived(x, [c.id], !c.archived), c.archived ? "Restored. A fresh sign-off is needed." : "Archived", true) },
+            ...(allowed(s, "admin") ? [{ label: "Delete", danger: true, run: () => setDeleting(true) }] : []),
+          ]} />}
+        </div>
+        <p className="mb-2 mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><StatusChip status={statusOf(s, c)} />{c.starred && <span role="img" aria-label="Starred"><Icon name="star" size={14} filled /></span>}{c.counterparty || "Other party not stated"} · {c.kind} · received {formatDate(c.date)}{c.isSample && <SampleChip />}</p>
         <RoleNote need="edit" />
         {c.archived && <Note tone="amber" className="mb-3">Archived: read only. Restore it to change anything.</Note>}
         {stale && !c.archived && (
@@ -91,12 +89,7 @@ function View({ c }: { c: Contract }) {
           {TABS.map(([k, label]) => <Link key={k} href={contractHref(c.id, k)} scroll={false} aria-current={tab === k ? "page" : undefined} className={cn("flex min-h-11 items-center border-b-[3px] px-3 text-sm", tab === k ? "border-primary font-semibold" : "border-transparent text-muted-foreground hover:text-foreground")}>{label}{k === "clauses" && open.length > 0 && <span className="ml-1.5 rounded border border-amber/50 px-1 font-mono text-[11px] text-amber">{open.length}<span className="sr-only"> need a decision</span></span>}</Link>)}
         </nav>
 
-        {tab === "clauses" && <>
-          <p className="text-xs text-muted-foreground">{c.engine.label} · {formatTime(c.ranAt)}</p>
-          <ul aria-label="Ratings" className="mt-2 flex flex-wrap gap-2">{RATING_ORDER.map((r) => <li key={r} className={`badge badge-${r}`}>{counts[r]} {RATING_LABEL[r].toLowerCase()}</li>)}</ul>
-          <div role="group" aria-label="Filter clauses" className="mt-3 flex flex-wrap gap-2">{FILTERS.map(([k, label]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={cn("min-h-11 min-w-11 rounded-lg border px-3 text-sm", filter === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>{label}</button>)}</div>
-          {shown.length === 0 ? <div className="mt-3"><Empty title="No clauses match" body={filter === "open" ? "Every flagged clause has a decision. Go to Sign-off." : "Nothing has this rating."} action={<Button variant="outline" onClick={() => setFilter("all")}>Show all</Button>} /></div> : <div className="mt-3 space-y-3">{shown.map((x) => <ClauseCard key={x.id} c={c} clause={x} />)}</div>}
-        </>}
+        {tab === "clauses" && <ClauseReader c={c} last={last} onSelect={setLast} />}
 
         {tab === "text" && (
           <Card>

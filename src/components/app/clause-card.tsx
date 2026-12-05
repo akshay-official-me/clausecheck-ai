@@ -14,6 +14,7 @@ import { RiskBadge } from "./parts";
 import { useAct, useWorkspace } from "./workspace";
 
 const CHOICES: [Disposition, string][] = [["accept", "Accept as is"], ["negotiate", "Negotiate with fallback"], ["escalate", "Escalate to counsel"]];
+const STAMP = { accept: "Accepted", negotiate: "To negotiate", escalate: "To counsel" } as const;
 /** How the rating was reached, in words. No invented confidence score. */
 export function basis(f: Finding): string {
   if (f.unverified) return "Unverified: no checked quote. Read this clause yourself.";
@@ -37,8 +38,10 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
   const ref = { c: c.id, k: clause.id };
   const flagged = needsDisposition(f, r);
   const decide = !c.archived && allowed(s, "decide"), edit = !c.archived && allowed(s, "edit");
-  // The note section opens by itself once; after that only the person closes it, so deleting its text cannot hide it mid-edit.
-  const [more, setMore] = useState(() => flagged || !!(r.note || r.wording || r.override));
+  const [more, setMore] = useState(() => !!(r.note || r.wording));
+  const noteRequired = !r.note && !!(r.override || (flagged && r.disposition === "accept" && rating === "high"));
+  // Empty fields stay folded unless a note is required. Once open, only the person closes it, so deleting text cannot hide it mid-edit.
+  if (noteRequired && !more) setMore(true);
   const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { toast("Copy was blocked by the browser. Select the text and copy it.", { bad: true }); } };
   return (
     <article id={clause.id} aria-labelledby={`${clause.id}-h`} data-r={rating} className="clause ticket scroll-mt-20 p-4 pl-5" style={{ borderLeftWidth: 5, borderLeftColor: `var(--risk-${rating})` }}>
@@ -48,6 +51,7 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
         {r.override && <Chip>Changed by a person: tool said {RATING_LABEL[f.rating].toLowerCase()}</Chip>}
         {f.unverified && <Chip tone="marker">Unverified</Chip>}
       </div>
+      {flagged && r.disposition !== "pending" && <p aria-hidden key={r.disposition} className="stamp seal">{STAMP[r.disposition]}</p>}
       <div className="mt-3"><Text clause={clause} quote={f.quote} /></div>
       <p className="mt-3 text-sm"><b>Why:</b> {f.why}</p>
       <p className="mt-1 text-xs text-muted-foreground">{basis(f)}</p>
@@ -74,13 +78,13 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
         </div>
       )}
       <details className="mt-2" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
-        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">{flagged ? "Your note, wording and rating" : "Change rating or add a note"}</summary>
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Add a note or your own wording</summary>
         <div className="grid gap-3 md:grid-cols-2">
           <Field label={r.override || (flagged && r.disposition === "accept" && rating === "high") ? "Reviewer note (required)" : "Reviewer note"}><LimitedArea disabled={!edit} rows={3} limit={MAX.note} value={r.note} onValue={(v) => act((x) => setNote(x, ref, v))} className={fieldCls} /></Field>
           <Field label="Your proposed wording"><LimitedArea disabled={!edit} rows={3} limit={MAX.wording} value={r.wording} onValue={(v) => act((x) => setWording(x, ref, v))} className={fieldCls} /></Field>
         </div>
-        <Field label="Your rating" className="mt-3 max-w-xs"><select disabled={!decide} value={rating} onChange={(e) => act((x) => setOverride(x, ref, e.target.value as Rating), "Rating changed", true)} className={fieldCls}>{RATING_ORDER.map((k) => <option key={k} value={k}>{RATING_LABEL[k]}{k === f.rating ? " (tool)" : ""}</option>)}</select></Field>
       </details>
+      <Field label="Your rating" className="mt-2 max-w-xs"><select disabled={!decide} value={rating} onChange={(e) => act((x) => setOverride(x, ref, e.target.value as Rating), "Rating changed", true)} className={fieldCls}>{RATING_ORDER.map((k) => <option key={k} value={k}>{RATING_LABEL[k]}{k === f.rating ? " (tool)" : ""}</option>)}</select></Field>
     </article>
   );
 }

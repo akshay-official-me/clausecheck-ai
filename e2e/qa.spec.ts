@@ -25,8 +25,8 @@ test("a damaged signed contract does not show or print as signed", async ({ page
 test("a note section stays open while its text is deleted", async ({ page }) => {
   await signIn(page);
   await open(page, "c-msa");
-  const card = page.locator("article", { has: page.getByText("Change rating or add a note") }).first();
-  await card.getByText("Change rating or add a note").click();
+  const card = page.locator("article").first();
+  await card.getByText("Add a note or your own wording").click();
   const note = card.getByLabel(/Reviewer note/);
   await note.pressSequentially("ab");
   await note.press("Backspace");
@@ -37,6 +37,7 @@ test("a note section stays open while its text is deleted", async ({ page }) => 
 
 test("a settings edit survives browser Back", async ({ page }) => {
   await signIn(page);
+  await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("link", { name: "Settings" }).first().click();
   await page.getByLabel("Your organisation").fill("Back Button Ltd");
   await page.goBack();

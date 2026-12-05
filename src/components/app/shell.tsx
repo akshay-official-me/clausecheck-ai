@@ -1,24 +1,23 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, IconPlay, Logo } from "@/components/kit/icons";
 import { ThemeToggle } from "@/components/kit/theme-toggle";
 import { ToastProvider, useToast } from "@/components/kit/toast";
 import { Button, Dialog, Skeleton, fieldCls } from "@/components/kit/ui";
-import { readNotices, signOut } from "@/lib/actions";
+import { contractHref, readNotices, signOut } from "@/lib/actions";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { allowed, me, ROLE_LABEL, type Member, type State } from "@/lib/db";
 import { queue, statusOf } from "@/lib/derive";
 import { useDb } from "@/lib/use-db";
-import { contractHref } from "@/lib/actions";
 import { ResetDialog } from "./parts";
 import { WorkspaceCtx } from "./workspace";
 
 type Nav = { href: string; label: string; icon: string; key?: string };
 const NAV: Nav[] = [
-  { href: "/app/", label: "Overview", icon: "home", key: "o" },
+  { href: "/app/", label: "Desk", icon: "home", key: "o" },
   { href: "/app/contracts/", label: "Contracts", icon: "contracts", key: "c" },
   { href: "/app/queue/", label: "Decision queue", icon: "queue", key: "q" },
   { href: "/app/playbook/", label: "Playbook", icon: "playbook", key: "p" },
@@ -31,9 +30,8 @@ const NAV2: Nav[] = [
   { href: "/app/billing/", label: "Usage & billing", icon: "card" },
   { href: "/app/settings/", label: "Settings", icon: "gear" },
 ];
-const LABELS: Record<string, string> = { app: "Workspace", new: "New review", contract: "Contract", ...Object.fromEntries([...NAV, ...NAV2].slice(1).map((n) => [n.href.split("/")[2], n.label])) };
 const typing = (t: EventTarget | null) => /INPUT|TEXTAREA|SELECT/.test((t as HTMLElement | null)?.tagName ?? "");
-const SHORTCUTS = [["⌘K / Ctrl K", "Command palette: jump to a page or contract"], ["g then o / c / q / p / a / l", "Overview, Contracts, Decision queue, Playbook, Analytics, Activity"], ["n", "New review"], ["/", "Focus the search box on this page"], ["?", "This list"], ["Esc", "Close dialogs and menus"]];
+const SHORTCUTS = [["⌘K / Ctrl K", "Command palette: jump to a page or contract"], ["g then o / c / q / p / a / l", "Desk, Contracts, Decision queue, Playbook, Analytics, Activity"], ["n", "New review"], ["/", "Focus the search box on this page"], ["?", "This list"], ["Esc", "Close dialogs and menus"]];
 
 export const Loading = () => (
   <div className="space-y-4" aria-busy="true">
@@ -44,25 +42,6 @@ export const Loading = () => (
 
 export function AppShell({ children }: { children: ReactNode }) {
   return <ToastProvider><Inner>{children}</Inner></ToastProvider>;
-}
-
-function Crumbs({ s }: { s: State }) {
-  const path = usePathname();
-  const id = useSearchParams().get("id") ?? "";
-  const segs = path.split("/").filter(Boolean);
-  const crumbs = segs.map((seg, i) => ({ label: LABELS[seg] ?? seg, href: "/" + segs.slice(0, i + 1).join("/") + "/" }));
-  if (segs[1] === "contract" || segs[1] === "new") crumbs.splice(1, 0, { label: "Contracts", href: "/app/contracts/" });
-  if (segs[1] === "contract" && Object.hasOwn(s.contracts, id)) crumbs[2] = { label: s.contracts[id].title, href: contractHref(id) };
-  return (
-    <ol className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-      {crumbs.map((c, i) => (
-        <li key={c.href} className={cn("flex min-w-0 items-center gap-1.5", i === 0 && "shrink-0")}>
-          {i > 0 && <Icon name="chevron" size={12} className="shrink-0" />}
-          {i === crumbs.length - 1 ? <span aria-current="page" className="truncate font-semibold text-foreground">{c.label}</span> : <Link href={c.href} className="flex min-h-11 min-w-11 items-center hover:text-foreground hover:underline"><span className="truncate">{c.label}</span></Link>}
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 function Inner({ children }: { children: ReactNode }) {
@@ -99,10 +78,7 @@ function Inner({ children }: { children: ReactNode }) {
   const user = s ? me(s) : null;
   if (!s || !user) {
     return (
-      <div className="flex min-h-screen">
-        <div className="hidden w-60 shrink-0 border-r border-border p-4 lg:block">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="mb-3 h-8" />)}</div>
-        <div className="flex-1 p-6"><Loading /></div>
-      </div>
+      <div className="min-h-screen"><div className="h-14 border-b border-border" /><div className="mx-auto max-w-6xl p-6"><Loading /></div></div>
     );
   }
   const unread = s.notices.filter((n) => !n.read).length;
@@ -135,13 +111,14 @@ function Inner({ children }: { children: ReactNode }) {
     <WorkspaceCtx.Provider value={{ s, update }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
       <div className="flex min-h-screen">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border lg:block">{sidebar}</aside>
         <NavDrawer open={navOpen} onClose={() => setNavAt(null)}>{sidebar}</NavDrawer>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-background px-3 sm:px-5">
+          <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b-2 border-foreground/80 bg-background px-3 sm:px-5">
             <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card lg:hidden" aria-label="Open navigation" onClick={() => setNavAt(path)}><Icon name="menu" /></button>
-            <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 text-sm sm:block"><Suspense><Crumbs s={s} /></Suspense></nav>
-            <div className="flex-1 sm:hidden" />
+            <Link href="/app/" className="flex min-h-11 min-w-11 items-center gap-2.5"><Logo /><span className="hidden whitespace-nowrap font-display text-xl font-semibold tracking-tight sm:inline">ClauseCheck</span><span className="sr-only sm:hidden">ClauseCheck desk</span></Link>
+            <p className="hidden min-w-0 truncate border-l border-border pl-3 text-xs text-muted-foreground md:block">{s.settings.workspace}</p>
+            <div className="flex-1" />
+            {canEdit && <Link href="/app/new/" className="hidden min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:opacity-85 sm:inline-flex"><Icon name="plus" size={16} />New review</Link>}
             <button type="button" onClick={() => setPalette(true)} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground hover:bg-muted" aria-label="Open command palette">
               <Icon name="search" size={16} /><span className="hidden md:inline">Jump to</span><kbd className="hidden rounded border border-border px-1.5 font-mono text-[11px] md:inline">⌘K</kbd>
             </button>
@@ -170,7 +147,9 @@ function Inner({ children }: { children: ReactNode }) {
             <UserMenu user={user} onSignOut={() => { update((x) => signOut(x).s); router.replace("/signin/"); }} />
           </header>
           <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 sm:px-6" tabIndex={-1}><Suspense fallback={<Loading />}>{children}</Suspense></main>
+          <footer className="mx-auto w-full max-w-6xl px-3 pb-24 text-xs text-muted-foreground sm:px-6 lg:pb-6">Sample data from a fictional company. Saved in this browser only.</footer>
         </div>
+        <Binder active={active} counts={counts} onHelp={() => setHelp(true)} />
       </div>
       <Dialog open={palette} onClose={() => setPalette(false)} title="Jump to"><Palette s={s} onClose={() => setPalette(false)} onReset={() => setResetting(true)} onHelp={() => setHelp(true)} /></Dialog>
       <ResetDialog open={resetting} onClose={() => setResetting(false)} />
@@ -178,6 +157,41 @@ function Inner({ children }: { children: ReactNode }) {
         <dl className="space-y-2.5 text-sm">{SHORTCUTS.map(([k, v]) => <div key={k}><dt><kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">{k}</kbd></dt><dd className="mt-0.5 text-muted-foreground">{v}</dd></div>)}</dl>
       </Dialog>
     </WorkspaceCtx.Provider>
+  );
+}
+
+/** Desktop navigation: binder tabs down the right edge of the page. */
+function Binder({ active, counts, onHelp }: { active: (h: string) => boolean; counts: Record<string, number>; onHelp: () => void }) {
+  const path = usePathname();
+  const [at, setAt] = useState<string | null>(null);
+  const open = at === path;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setAt(null); };
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setAt(null);
+    document.addEventListener("mousedown", h); document.addEventListener("keydown", k);
+    return () => { document.removeEventListener("mousedown", h); document.removeEventListener("keydown", k); };
+  }, [open]);
+  const more = NAV2.some((n) => active(n.href));
+  return (
+    <nav aria-label="Main" className="binder sticky top-0 z-40 hidden h-screen w-14 shrink-0 flex-col items-end gap-1 pt-[4.5rem] lg:flex">
+      {NAV.map((n) => (
+        <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className="tab">
+          <span className="tab-label">{n.label}</span>
+          {counts[n.href] > 0 && <span className="font-mono text-[11px]">{counts[n.href]}<span className="sr-only"> waiting</span></span>}
+        </Link>
+      ))}
+      <div className="relative flex w-full justify-end" ref={ref}>
+        <button type="button" className="tab" data-on={more || undefined} aria-expanded={open} onClick={() => setAt(open ? null : path)}><span className="tab-label">More</span></button>
+        {open && (
+          <div className="absolute bottom-0 right-14 w-60 rounded-lg border border-foreground/40 bg-card p-2 shadow-xl">
+            {NAV2.map((n) => <Link key={n.href} href={n.href} onClick={() => setAt(null)} aria-current={active(n.href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm hover:bg-muted"><Icon name={n.icon} size={16} />{n.label}</Link>)}
+            <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm hover:bg-muted" onClick={() => { setAt(null); onHelp(); }}><Icon name="log" size={16} />Keyboard shortcuts</button>
+          </div>
+        )}
+      </div>
+    </nav>
   );
 }
 

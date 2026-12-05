@@ -19,9 +19,15 @@ test("sample contract: review, decide, sign off, export, share", async ({ page }
   await page.getByRole("link", { name: /^Clauses/ }).click();
   await page.getByRole("button", { name: "Needs decision", exact: true }).click();
   const choose = page.getByRole("button", { name: "Negotiate with fallback", pressed: false });
-  await expect(choose.first()).toBeVisible();
+  const onward = page.getByRole("button", { name: "Next undecided" });
+  await expect(choose).toBeVisible();
   await page.getByRole("button", { name: "All", exact: true }).click();
-  for (let n = await choose.count(); n > 0; n = await choose.count()) await choose.first().click();
+  for (let n = 0; n < 30; n++) {
+    await choose.click();
+    if (!(await onward.count())) break;
+    await onward.click();
+  }
+  await expect(page.getByText("Nothing else needs a decision.")).toBeVisible();
   await page.getByRole("link", { name: /^Sign-off/ }).click();
   await page.getByRole("checkbox", { name: /I read every flagged clause/ }).check();
   await page.getByRole("button", { name: /^Sign off as/ }).click();
@@ -37,6 +43,7 @@ test("sample contract: review, decide, sign off, export, share", async ({ page }
   await expect(page.getByRole("heading", { name: "Clauses" })).toBeVisible();
   // Changing a note afterwards withdraws the sign-off.
   await page.goto(url);
+  await page.getByText("Add a note or your own wording").click();
   await page.getByRole("textbox", { name: /Reviewer note/ }).first().fill("Checked with finance.");
   await page.getByRole("link", { name: /^Sign-off/ }).click();
   await expect(page.getByRole("button", { name: "Review CSV" })).toHaveCount(0);
