@@ -26,7 +26,7 @@ export function basis(f: Finding): string {
 function Text({ clause, quote }: { clause: Clause; quote: string }) {
   const at = quote ? clause.text.indexOf(quote) : -1;
   if (at < 0) return <p className="clause-text whitespace-pre-wrap break-words">{clause.text}</p>;
-  return <p className="clause-text whitespace-pre-wrap break-words">{clause.text.slice(0, at)}<mark className="q"><span className="sr-only">Quoted evidence starts: </span>{quote}<span className="sr-only"> Quoted evidence ends.</span></mark>{clause.text.slice(at + quote.length)}</p>;
+  return <p className="clause-text whitespace-pre-wrap break-words">{clause.text.slice(0, at)}<span className="sr-only">Quoted evidence starts: </span><mark className="q">{quote}</mark><span className="sr-only"> Quoted evidence ends.</span>{clause.text.slice(at + quote.length)}</p>;
 }
 export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
   const { s } = useWorkspace();

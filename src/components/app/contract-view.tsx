@@ -67,7 +67,7 @@ function View({ c }: { c: Contract }) {
       <div className="no-print">
         <Link href="/app/contracts/" className="-mt-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline">← All contracts</Link>
         <div className="flex items-start gap-3">
-          <h1 className="min-w-0 flex-1 break-words text-2xl sm:text-3xl">{c.title}</h1>
+          <h1 className="min-w-0 flex-1 break-words text-xl leading-snug sm:text-3xl">{c.title}</h1>
           {allowed(s, "edit") && <ActionsMenu items={[
             { label: c.starred ? "Remove star" : "Star", run: () => act((x) => toggleStar(x, c.id)) },
             ...(edit ? [{ label: "Edit details", run: () => setDetails(true) }] : []),
@@ -75,7 +75,7 @@ function View({ c }: { c: Contract }) {
             ...(allowed(s, "admin") ? [{ label: "Delete", danger: true, run: () => setDeleting(true) }] : []),
           ]} />}
         </div>
-        <p className="mb-2 mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><StatusChip status={statusOf(s, c)} />{c.starred && <span role="img" aria-label="Starred"><Icon name="star" size={14} filled /></span>}{c.counterparty || "Other party not stated"} · {c.kind} · received {formatDate(c.date)}{c.isSample && <SampleChip />}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:mb-2 sm:text-sm"><StatusChip status={statusOf(s, c)} />{c.starred && <span role="img" aria-label="Starred"><Icon name="star" size={14} filled /></span>}{c.counterparty || "Other party not stated"} · {c.kind} · received {formatDate(c.date)}{c.isSample && <SampleChip />}</p>
         <RoleNote need="edit" />
         {c.archived && <Note tone="amber" className="mb-3">Archived: read only. Restore it to change anything.</Note>}
         {stale && !c.archived && (
@@ -85,8 +85,8 @@ function View({ c }: { c: Contract }) {
           </Note>
         )}
         <ReviewStatus r={reviewer} onRetry={() => rerun()} onRules={() => rerun(true)} />
-        <nav aria-label="Contract sections" className="mb-4 mt-3 flex flex-wrap gap-1 border-b border-border">
-          {TABS.map(([k, label]) => <Link key={k} href={contractHref(c.id, k)} scroll={false} aria-current={tab === k ? "page" : undefined} className={cn("flex min-h-11 items-center border-b-[3px] px-3 text-sm", tab === k ? "border-primary font-semibold" : "border-transparent text-muted-foreground hover:text-foreground")}>{label}{k === "clauses" && open.length > 0 && <span className="ml-1.5 rounded border border-amber/50 px-1 font-mono text-[11px] text-amber">{open.length}<span className="sr-only"> need a decision</span></span>}</Link>)}
+        <nav aria-label="Contract sections" className="mb-3 mt-1 flex flex-wrap border-b border-border sm:mb-4 sm:mt-3 sm:gap-1">
+          {TABS.map(([k, label]) => <Link key={k} href={contractHref(c.id, k)} scroll={false} aria-current={tab === k ? "page" : undefined} className={cn("flex min-h-11 items-center whitespace-nowrap border-b-[3px] px-2 text-[13px] sm:px-3 sm:text-sm", tab === k ? "border-primary font-semibold" : "border-transparent text-muted-foreground hover:text-foreground")}>{label}{k === "clauses" && open.length > 0 && <span className="ml-1.5 rounded border border-amber/50 px-1 font-mono text-[11px] text-amber">{open.length}<span className="sr-only"> need a decision</span></span>}</Link>)}
         </nav>
 
         {tab === "clauses" && <ClauseReader c={c} last={last} onSelect={setLast} />}

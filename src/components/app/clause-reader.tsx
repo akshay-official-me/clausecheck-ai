@@ -58,7 +58,7 @@ export function ClauseReader({ c, last, onSelect }: { c: Contract; last: string;
   );
   const index = (
     <>
-      <div role="group" aria-label="Filter clauses" className="flex flex-wrap gap-1.5">{FILTERS.map(([k, label]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => pick(k)} className={cn("min-h-11 min-w-11 rounded-lg border px-2.5 text-[13px]", filter === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>{label}</button>)}</div>
+      <div role="group" aria-label="Filter clauses" className="flex flex-wrap gap-1">{FILTERS.map(([k, label]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => pick(k)} className={cn("min-h-11 min-w-11 whitespace-nowrap rounded-lg border px-2 text-[12.5px]", filter === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>{label}</button>)}</div>
       {shown.length === 0 && <p role="status" className="mt-3 text-sm text-muted-foreground">{filter === "open" ? "No clauses need a decision. Go to Sign-off." : "No clauses have this rating."}</p>}
       <ol aria-label="Clause index" className="mt-2 divide-y divide-border">{shown.filter((x) => !quiet.includes(x)).map(item)}</ol>
       {quiet.length > 0 && (
@@ -73,7 +73,7 @@ export function ClauseReader({ c, last, onSelect }: { c: Contract; last: string;
   );
   const step = (x: Clause | undefined, label: string) => <Button variant="outline" disabled={!x} onClick={() => x && select(x.id)}>{label}</Button>;
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <aside aria-label="Contract clauses" className="sticky top-16 hidden max-h-[calc(100dvh-4.5rem)] self-start overflow-y-auto p-0.5 lg:block">{index}</aside>
       <div ref={pane} className="min-w-0 scroll-mt-20">
         <RiskMap c={c} current={current.id} onPick={(id) => select(id, false)} />

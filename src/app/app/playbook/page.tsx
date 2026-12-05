@@ -36,13 +36,13 @@ export default function Playbook() {
       {s.rules.length === 0 ? <Empty title="No rules" body="Add a rule, or restore the sample playbook." /> : (
         <div className="ticket overflow-hidden"><table className="rules w-full text-sm">
           <caption className="sr-only">Playbook rules</caption>
-          <thead><tr><th scope="col" className="kicker">Rule</th><th scope="col" className="kicker">Standard position</th><th scope="col" className="kicker whitespace-nowrap">Red · watch · safe</th><th scope="col" className="kicker">In use</th></tr></thead>
+          <thead><tr><th scope="col" className="kicker">Rule</th><th scope="col" className="kicker">Standard position</th><th scope="col" className="kicker whitespace-nowrap">Phrases</th><th scope="col" className="kicker">In use</th></tr></thead>
           <tbody>{s.rules.map((r) => (
             <tr key={r.id}>
               <th scope="row" className="break-words md:w-56">{can ? <button type="button" disabled={!!editing} aria-label={`Edit ${r.topic}`} onClick={() => { setEditing(r); window.scrollTo({ top: 0 }); }} className="min-h-11 text-left font-semibold underline decoration-marker underline-offset-4 disabled:no-underline">{r.topic}</button> : <span className="font-semibold">{r.topic}</span>}</th>
               <td className="break-words">{r.standard}</td>
-              <td className="whitespace-nowrap font-mono text-xs"><span aria-label={`${cleanList(r.high).length} red-flag, ${cleanList(r.medium).length} watch, ${cleanList(r.ok).length} protective phrases`} role="img">{cleanList(r.high).length} · {cleanList(r.medium).length} · {cleanList(r.ok).length}</span><span aria-hidden className="ml-2 text-muted-foreground md:hidden">red · watch · safe phrases</span></td>
-              <td>{can ? <button type="button" role="switch" aria-checked={r.enabled} aria-label={`Use rule ${r.topic}`} onClick={() => act((x) => saveRule(x, { ...r, enabled: !r.enabled }), r.enabled ? "Rule turned off" : "Rule turned on", true)} className={`min-h-11 min-w-16 rounded-full border px-3 text-xs font-semibold ${r.enabled ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted"}`}>{r.enabled ? "On" : "Off"}</button> : <Chip tone={r.enabled ? "ok" : "plain"}>{r.enabled ? "On" : "Off"}</Chip>}</td>
+              <td><span className="counts"><span><b className="text-signal">{cleanList(r.high).length}</b> red flag</span><span><b>{cleanList(r.medium).length}</b> watch</span><span><b>{cleanList(r.ok).length}</b> protective</span></span></td>
+              <td>{can ? <button type="button" role="switch" aria-checked={r.enabled} aria-label={`Use rule ${r.topic}`} onClick={() => act((x) => saveRule(x, { ...r, enabled: !r.enabled }), r.enabled ? "Rule turned off" : "Rule turned on", true)} className="switch"><i aria-hidden />{r.enabled ? "On" : "Off"}</button> : <Chip tone={r.enabled ? "ok" : "plain"}>{r.enabled ? "On" : "Off"}</Chip>}</td>
             </tr>))}</tbody>
         </table></div>
       )}

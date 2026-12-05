@@ -153,3 +153,23 @@ mark.q { background: var(--info-bg); color: var(--info-fg); border-radius: 2px; 
   mark.q, .badge { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .print-only { display: block; }
 }
+
+/* Full risk strip: clause numbers under each column and a key. */
+.map.map-full { margin-bottom: 22px; }
+.map-full span { position: relative; }
+.map-full b { position: absolute; inset: calc(100% + 4px) 0 auto; text-align: center; font: 500 10px/14px var(--font-mono, monospace); color: var(--muted-foreground); }
+.map-full [data-on] b { color: var(--foreground); font-weight: 700; }
+.map-key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 10px; font-size: 11px; color: var(--muted-foreground); }
+.map-key span { display: inline-flex; align-items: center; gap: 5px; }
+.map-key i { width: 9px; height: 9px; border-radius: 2px; background: var(--risk-info); }
+.map-key [data-r="high"] i { background: var(--risk-high); }
+.map-key [data-r="medium"] i { background: var(--risk-medium); }
+.map-key [data-r="low"] i { background: var(--risk-low); }
+.map-key [data-r="open"] i { background: repeating-linear-gradient(135deg, var(--foreground) 0 2px, transparent 2px 4px); }
+.switch { display: inline-flex; min-height: 44px; min-width: 64px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.switch i { position: relative; width: 30px; height: 18px; border-radius: 999px; border: 1px solid var(--muted-foreground); transition: background-color 150ms; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 999px; background: var(--muted-foreground); transition: transform 150ms; }
+.switch[aria-checked="true"] i { background: var(--primary); border-color: var(--primary); }
+.switch[aria-checked="true"] i::after { background: var(--primary-foreground); transform: translateX(12px); }
+.counts { display: grid; gap: 2px; font-size: 12px; white-space: nowrap; }
+@media (max-width: 767px) { .counts { display: flex; gap: 12px; } }
