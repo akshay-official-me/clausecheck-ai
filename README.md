@@ -6,6 +6,8 @@
 
 Live: https://clausecheck-ai.pages.dev (open the one-click demo account).
 
+**Source:** https://github.com/akshay-official-me/clausecheck-ai
+
 ## What it does
 - **Review:** paste or upload (`.txt`, `.md`) a contract with numbered clauses. One click fills a fictional 13-clause subscription agreement: 5 high, 4 medium, 2 low, 2 with no playbook rule.
 - **Exact evidence:** the highlighted quote is an exact slice of the clause. Each rating says how it was reached; there is no invented confidence score.
@@ -40,3 +42,7 @@ Static export (`out/`), strict CSP in `public/_headers`. Next.js 16, React 19, T
 "Marginalia": blue-grey desk, white page, ballpoint-blue ink. Colour is reserved for risk and always paired with a shape or words. Self-hosted fonts: Spectral, Figtree, Martian Mono.
 
 MIT licence.
+
+## Auto-deploy
+
+Every push to `main` runs lint, tests, build and browser tests in [GitHub Actions](https://github.com/akshay-official-me/clausecheck-ai/actions). If all pass, the build is deployed to https://clausecheck-ai.pages.dev (Cloudflare Pages).
