@@ -41,7 +41,7 @@ export default function Playbook() {
             <tr key={r.id}>
               <th scope="row" className="break-words md:w-56">{can ? <button type="button" disabled={!!editing} aria-label={`Edit ${r.topic}`} onClick={() => { setEditing(r); window.scrollTo({ top: 0 }); }} className="min-h-11 text-left font-semibold underline decoration-marker underline-offset-4 disabled:no-underline">{r.topic}</button> : <span className="font-semibold">{r.topic}</span>}</th>
               <td className="break-words">{r.standard}</td>
-              <td><span className="counts"><span><b className="text-signal">{cleanList(r.high).length}</b> red flag</span><span><b>{cleanList(r.medium).length}</b> watch</span><span><b>{cleanList(r.ok).length}</b> protective</span></span></td>
+              <td><span className="counts"><span><b className="text-signal">{cleanList(r.high).length}</b> {cleanList(r.high).length === 1 ? "red flag" : "red flags"}</span><span><b>{cleanList(r.medium).length}</b> watch</span><span><b>{cleanList(r.ok).length}</b> protective</span></span></td>
               <td>{can ? <button type="button" role="switch" aria-checked={r.enabled} aria-label={`Use rule ${r.topic}`} onClick={() => act((x) => saveRule(x, { ...r, enabled: !r.enabled }), r.enabled ? "Rule turned off" : "Rule turned on", true)} className="switch"><i aria-hidden />{r.enabled ? "On" : "Off"}</button> : <Chip tone={r.enabled ? "ok" : "plain"}>{r.enabled ? "On" : "Off"}</Chip>}</td>
             </tr>))}</tbody>
         </table></div>

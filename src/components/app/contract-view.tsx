@@ -67,7 +67,7 @@ function View({ c }: { c: Contract }) {
       <div className="no-print">
         <Link href="/app/contracts/" className="-mt-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline">← All contracts</Link>
         <div className="flex items-start gap-3">
-          <h1 className="min-w-0 flex-1 break-words text-xl leading-snug sm:text-3xl">{c.title}</h1>
+          <h1 title={c.title} className="line-clamp-2 min-w-0 flex-1 break-words text-lg leading-snug sm:line-clamp-none sm:text-3xl">{c.title}</h1>
           {allowed(s, "edit") && <ActionsMenu items={[
             { label: c.starred ? "Remove star" : "Star", run: () => act((x) => toggleStar(x, c.id)) },
             ...(edit ? [{ label: "Edit details", run: () => setDetails(true) }] : []),
