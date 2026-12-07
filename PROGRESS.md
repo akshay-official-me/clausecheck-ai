@@ -7,3 +7,5 @@ Next: QA re-test.
 Decisions: browser-only (localStorage clausecheck:v2), no backend; no maxLength attributes, use LimitedInput/LimitedArea/LongText so long paste is refused whole; exports only through releasable(); AI key in memory only.
 Gotcha: this host sets NODE_ENV=production, so use `npm install --include=dev`; delete .next if postcss resolution is stale.
 Unverified: live BYOK with a real key; Safari/WebKit; screen readers; real phone; paper print.
+
+Theme guard (7 Dec): theme script moved from a hand-written <head> to the top of <body>; ThemeKeeper re-applies it without eval; browser tests serve out/ with public/_headers.

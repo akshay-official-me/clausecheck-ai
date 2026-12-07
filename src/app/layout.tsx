@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree, Spectral, Martian_Mono } from "next/font/google";
-import { themeInitScript } from "@/components/kit/theme-toggle";
+import { ThemeKeeper, themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
 const sans = Figtree({ variable: "--font-sans-src", subsets: ["latin"] });
@@ -17,8 +17,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable} h-full antialiased`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {/* Keep this in <body>: a hand-written <head> here made React hydrate <body> from inside <head> on some loads (#418). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <ThemeKeeper />
+        {children}
+      </body>
     </html>
   );
 }
