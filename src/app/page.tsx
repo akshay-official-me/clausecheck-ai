@@ -1,58 +1,95 @@
 "use client";
 import Link from "next/link";
-import { Icon, RiskGlyph } from "@/components/kit/icons";
-import { SiteShell } from "@/components/kit/site-shell";
+import { useState } from "react";
+import { IconGithub, Logo, RiskGlyph } from "@/components/kit/icons";
+import { ThemeToggle } from "@/components/kit/theme-toggle";
+import { parseContract } from "@/lib/parse";
+import { RATING_LABEL, reviewAll } from "@/lib/review";
+import { SAMPLE_CONTRACT, SAMPLE_PLAYBOOK } from "@/lib/sample";
 
-const cta = "inline-flex min-h-11 items-center justify-center rounded-lg px-5 text-sm font-semibold";
-const STEPS = [
-  { t: "Paste the contract", d: "Numbered clauses are split and checked against your playbook. The matcher is rule-based; bring your own AI key if you want a model to read it." },
-  { t: "Decide with the words in view", d: "Each rating quotes the sentence behind it. A quote that is not in the text is thrown away and the clause goes back to you." },
-  { t: "Sign off", d: "Export, print and share open only after a reviewer confirms. Change anything and the sign-off is withdrawn." },
+// The sheet on this page is the sample agreement run through the real rule matcher, not a drawing of it.
+const CLAUSES = parseContract(SAMPLE_CONTRACT).clauses;
+const FINDINGS = reviewAll(CLAUSES, SAMPLE_PLAYBOOK);
+const SHEET = FINDINGS.filter((f) => f.rating === "high" && f.quote).slice(0, 3).map((f) => ({
+  clause: CLAUSES.find((c) => c.id === f.clauseId)!, f, rule: SAMPLE_PLAYBOOK.find((r) => r.id === f.ruleId)!,
+}));
+type Choice = "accept" | "negotiate" | "escalate";
+const CHOICES: [Choice, string][] = [["accept", "Accept"], ["negotiate", "Negotiate"], ["escalate", "Escalate"]];
+const RESULT: Record<Choice, string> = { accept: "Left as written. A high-risk acceptance needs a reviewer note on the desk.", negotiate: "Redlined with your playbook fallback, as a draft for counsel.", escalate: "Held for counsel. The wording stays untouched until they answer." };
+const SCHEDULE = [
+  ["Playbook", "Your positions and trigger phrases. Edit them and try a clause against them before relying on them."],
+  ["Evidence", "Each rating quotes the sentence behind it. A quote that is not in the text is thrown away and the clause comes back to you."],
+  ["Decision queue", "Open clauses from every contract, high risk first."],
+  ["Sign-off", "Export, print and share open only after a reviewer confirms. Change anything and the sign-off is withdrawn."],
+  ["Record", "Demo roles show who may decide and sign, and changes are logged."],
 ];
-const FEATURES = [
-  { icon: "contracts", t: "A searchable library", d: "Every review with its status. Search the contract words, filter, sort, archive in bulk." },
-  { icon: "queue", t: "One decision queue", d: "Open clauses from all contracts, high risk first." },
-  { icon: "playbook", t: "Your playbook", d: "Edit positions and phrases, then try a clause against them." },
-  { icon: "sign", t: "Sign-off that expires", d: "It covers the exact text, decisions and rules that were on screen." },
-  { icon: "chart", t: "Risk at a glance", d: "Charts counted from the contracts in your workspace." },
-  { icon: "team", t: "Roles and a log", d: "Demo roles show who may decide and sign. Changes are listed." },
-];
+const open = "inline-flex min-h-11 items-center justify-center bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90";
 
 export default function Landing() {
+  const [done, setDone] = useState<Record<string, Choice>>(() => ({ [SHEET[0].clause.id]: "negotiate" }));
+  const left = SHEET.filter((x) => !done[x.clause.id]).length;
   return (
-    <SiteShell name="ClauseCheck AI" tagline="First-pass contract review with quoted evidence" repo="https://github.com/akshay-official-me/clausecheck-ai">
-      <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <p className="eyebrow">For teams that sign other people&apos;s paper</p>
-          <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">Every risk rating shows <span className="mk">the exact words</span> behind it</h1>
-          <p className="mt-4 max-w-xl text-lg text-muted-foreground">Check a contract against your own playbook, record a decision on each flagged clause, and sign off before anything leaves the building.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link href="/signin/" className={`${cta} bg-primary text-primary-foreground hover:opacity-90`}>Open the demo workspace</Link>
-            <a href="#how" className={`${cta} border border-border bg-card hover:bg-muted`}>How it works</a>
-            <p className="w-full text-xs text-muted-foreground">Free, no card, no key needed. Your contracts stay in your browser. Not legal advice.</p>
-          </div>
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
+      <header className="border-b-2 border-foreground/80">
+        <div className="mx-auto flex max-w-6xl items-center gap-1 px-3 py-1.5 sm:gap-3 sm:px-4">
+          <span className="flex min-w-0 flex-1 items-center gap-2"><Logo /><span className="whitespace-nowrap font-display text-lg">ClauseCheck</span></span>
+          <a href="https://github.com/akshay-official-me/clausecheck-ai" target="_blank" rel="noopener noreferrer" className="hidden min-h-11 items-center justify-center rounded-md px-2 text-sm sm:inline-flex"><IconGithub width={18} height={18} /><span className="ml-2">Source</span><span className="sr-only"> on GitHub (opens in a new tab)</span></a>
+          <ThemeToggle />
+          <Link href="/signin/" className={open}>Open the desk</Link>
         </div>
-        <figure className="ticket clause rise min-w-0 p-5 pl-6" data-r="high">
-          <figcaption className="eyebrow">Illustration · fictional clause</figcaption>
-          <p className="mt-2 flex flex-wrap items-center gap-2"><b className="font-display text-xl">9. Limitation of Liability</b><span className="badge badge-high"><RiskGlyph r="high" />High risk</span></p>
-          <p className="clause-text mt-3">Each party shall act reasonably. <mark className="q">The Supplier&apos;s liability for loss of data is excluded in full.</mark> Nothing limits liability for fraud.</p>
-          <p className="mt-3 text-sm"><b>Why:</b> an exclusion this wide leaves the customer carrying the loss.</p>
-          <p className="fallback mt-3 text-sm"><span className="eyebrow block">Suggested fallback · draft for counsel</span>Cap data-loss liability at a stated multiple of annual fees instead of excluding it.</p>
-        </figure>
-      </div>
-      <section id="how" aria-labelledby="how-h" className="scroll-mt-4 pt-12">
-        <h2 id="how-h" className="text-3xl">How it works</h2>
-        <ol className="mt-4 grid gap-3 md:grid-cols-3">{STEPS.map((x, i) => <li key={x.t} className="ticket p-4 pl-5"><p className="eyebrow">Step {i + 1}</p><h3 className="mt-1 text-xl">{x.t}</h3><p className="mt-1.5 text-sm text-muted-foreground">{x.d}</p></li>)}</ol>
-      </section>
-      <section aria-labelledby="in-h" className="pt-12">
-        <h2 id="in-h" className="text-3xl">In the workspace</h2>
-        <ul className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">{FEATURES.map((x) => <li key={x.t} className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-primary"><Icon name={x.icon} /></span><div><h3 className="text-lg">{x.t}</h3><p className="text-sm text-muted-foreground">{x.d}</p></div></li>)}</ul>
-      </section>
-      <section aria-labelledby="honest-h" className="ticket mt-12 p-5 pl-6">
-        <h2 id="honest-h" className="text-2xl">What this demo is not</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">It is not legal advice and does not replace a lawyer. There is no server, no real sign-in and no connection to your storage, signature or chat tools. The rule matcher is not an AI model and will miss wording it does not know. It reads pasted text and text files, not PDF or Word.</p>
-        <Link href="/signin/" className={`${cta} mt-4 bg-primary text-primary-foreground`}>Try it with the sample contracts</Link>
-      </section>
-    </SiteShell>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-4 sm:py-6">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+          <h1 className="text-2xl sm:text-3xl">Redline their paper before you sign it</h1>
+          <p className="max-w-md text-sm text-muted-foreground">Your playbook marks the risky sentences. You decide each one in the margin. Try it on the agreement below.</p>
+        </div>
+        <article aria-label="Sample agreement with review marks" className="paper">
+          <p className="flex flex-wrap justify-between gap-2 px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:px-7"><span>Master Subscription Agreement · Cloudvane and Northfield Dental (both fictional)</span><span aria-live="polite">{left ? `${left} of ${SHEET.length} marks open` : "All marks decided"}</span></p>
+          {SHEET.map(({ clause, f, rule }) => {
+            const d = done[clause.id], at = clause.text.indexOf(f.quote);
+            return (
+              <section key={clause.id} className="line" aria-labelledby={`l-${clause.id}`}>
+                <div>
+                  <h2 id={`l-${clause.id}`} className="text-lg">{clause.no}. {clause.title}</h2>
+                  <p className="clause-text mt-1" data-r={f.rating}>
+                    {clause.text.slice(0, at)}
+                    {d === "negotiate" ? <><del className="red">{f.quote}</del> <ins className="add">{rule.fallback}</ins></> : d === "accept" ? f.quote : <mark className="q">{f.quote}</mark>}
+                    {clause.text.slice(at + f.quote.length)}
+                  </p>
+                </div>
+                <div className="margin-col">
+                  <p className="flex flex-wrap items-center gap-2"><span className={`badge badge-${f.rating}`}><RiskGlyph r={f.rating} />{RATING_LABEL[f.rating]}</span><span className="text-xs text-muted-foreground">{rule.topic}</span></p>
+                  <p className="mt-2 text-sm">{d ? RESULT[d] : f.why}</p>
+                  <div role="group" aria-label={`Decision for clause ${clause.no}`} className="mt-2 grid grid-cols-3 gap-1.5">
+                    {CHOICES.map(([k, label]) => <button key={k} type="button" aria-pressed={d === k} onClick={() => setDone((x) => { const n = { ...x }; if (n[clause.id] === k) delete n[clause.id]; else n[clause.id] = k; return n; })}
+                      className={`min-h-11 min-w-0 border px-1 text-[13px] font-semibold ${d === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted"}`}>{label}</button>)}
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+          <div className="line">
+            <div>
+              <p className="clause-text">Signed for Northfield Dental Group</p>
+              <p className="mt-6 border-t border-foreground/60 pt-1 text-xs text-muted-foreground">{left ? `Sign-off stays closed while ${left} ${left === 1 ? "mark is" : "marks are"} open.` : "Ready for a reviewer to sign. The real sign-off happens on the desk."}</p>
+            </div>
+            <div className="margin-col flex flex-col justify-center gap-2">
+              <p className="text-sm">The desk holds the full {CLAUSES.length}-clause agreement and your own contracts.</p>
+              <Link href="/signin/" className={open}>Review the whole agreement</Link>
+            </div>
+          </div>
+        </article>
+        <section aria-labelledby="sched-h" className="mt-12 max-w-4xl">
+          <h2 id="sched-h" className="text-2xl">Schedule 1: what the desk does</h2>
+          <dl className="schedule mt-2">{SCHEDULE.map(([t, d]) => <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-sm text-muted-foreground">{d}</dd></div>)}</dl>
+          <h2 className="mt-10 text-2xl">Schedule 2: exclusions</h2>
+          <p className="mt-2 border-t border-border pt-3 text-sm text-muted-foreground">This demo is not legal advice and does not replace a lawyer. There is no server, no real sign-in and no connection to your storage, signature or chat tools. Your contracts stay in your browser. The rule matcher is not an AI model and will miss wording it does not know; you can bring your own AI key if you want a model to read the text. It reads pasted text and text files, not PDF or Word.</p>
+        </section>
+      </main>
+      <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">
+        Demo project by Akshay Kumar, AI engineer, available for freelance agentic-AI work. <a className="inline-flex min-h-11 items-center underline" href="https://github.com/akshay-official-me/clausecheck-ai" target="_blank" rel="noopener noreferrer">Open source (MIT)</a>. All sample data is fictional and synthetic.
+      </footer>
+    </>
   );
 }

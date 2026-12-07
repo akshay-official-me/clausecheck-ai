@@ -23,8 +23,8 @@ export default function SignIn() {
   return (
     <SiteShell name="ClauseCheck AI" tagline="First-pass contract review with quoted evidence" repo="https://github.com/akshay-official-me/clausecheck-ai">
       <div className="mx-auto max-w-xl">
-        <h1 className="text-4xl">Sign in to the <span className="mk">demo workspace</span></h1>
-        <Note className="mt-4">This is a demo with no accounts server and no passwords. Everything, including a profile you create, stays in this browser. The sample organisation, Northfield Dental Group, and its contracts are fictional.</Note>
+        <h1 className="text-4xl">Sign in to the demo workspace</h1>
+        <Note className="mt-4">This is a demo with no accounts server and no passwords. Everything, including a profile you create, stays in this browser. The sample organization, Northfield Dental Group, and its contracts are fictional.</Note>
         {!s ? <div className="mt-5 space-y-3"><Skeleton className="h-12" /><Skeleton className="h-40" /></div> : <>
           {me(s) && <p className="mt-4 text-sm">You are signed in as <b>{me(s)!.name}</b>. <Link href="/app/" className={linkCls}>Open the workspace</Link></p>}
           <Button className="mt-5 w-full" onClick={() => go((x) => signIn(x, x.members.some((m) => m.id === DEMO_USER && m.status === "active") ? DEMO_USER : x.members.find((m) => m.status === "active")!.id))}>Open the one-click demo account</Button>
