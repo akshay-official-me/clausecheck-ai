@@ -26,7 +26,7 @@ export const MAX = {
   topic: 80, prose: 600, phrases: PHRASE.lines * (PHRASE.chars + 1), name: 80, email: 120, workspace: 80, keyName: 60,
   why: 300, quote: 4000, chars: LIMITS.chars,
 };
-export const KINDS = ["Subscription", "Non-disclosure", "Data processing", "Supplier", "Lease", "Consultancy", "Other"];
+export const KINDS = ["Subscription", "Non-disclosure", "Data processing", "Supplier", "Lease", "Consulting", "Other"];
 export const FALLBACK_TIME = "2026-12-02T09:00:00.000Z";
 
 export const emptyCompose = (): Compose => ({ title: "", counterparty: "", kind: "Subscription", date: "", text: "" });

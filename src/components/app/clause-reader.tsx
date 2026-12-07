@@ -86,7 +86,7 @@ export function ClauseReader({ c, last, onSelect }: { c: Contract; last: string;
       </div>
       <div className="no-print fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t-2 border-foreground/80 bg-card p-2 lg:hidden">
         <Button variant="outline" disabled={!prev} aria-label="Previous clause" onClick={() => prev && select(prev.id)}>‹</Button>
-        <Button variant="outline" className="min-w-0 flex-1" aria-haspopup="dialog" onClick={() => setSheet(true)}>Clause {at + 1} of {clauses.length} · Index</Button>
+        <Button variant="outline" className="min-w-0 flex-1 whitespace-nowrap px-1" aria-haspopup="dialog" onClick={() => setSheet(true)}>{at + 1} of {clauses.length} · Index</Button>
         <Button variant="outline" disabled={!next} aria-label="Next clause" onClick={() => next && select(next.id)}>›</Button>
         {nextOpen && <Button onClick={() => select(nextOpen.id)} aria-label="Next undecided">Next open</Button>}
       </div>

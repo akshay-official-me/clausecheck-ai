@@ -32,15 +32,15 @@ This Agreement is governed by the laws of England and Wales.` },
   { id: "c-dpa", title: "Data processing addendum: Brightwater Analytics", counterparty: "Brightwater Analytics Inc", kind: "Data processing", date: "2026-11-27", decide: 1, starred: true, text: `1. Data Protection and Security
 Processor will maintain commercially reasonable security measures and will notify the Controller of a confirmed Security Incident within a reasonable time.
 
-2. Ownership of Content and Licences
-Controller grants Processor a perpetual, irrevocable licence to use Controller Data to improve its products.
+2. Ownership of Content and Licenses
+Controller grants Processor a perpetual, irrevocable license to use Controller Data to improve its products.
 
 3. Limitation of Liability
 Processor's total aggregate liability shall not exceed the fees paid in the three (3) months before the claim.
 
 4. Termination
 Either party may terminate for material breach that remains uncured thirty (30) days after written notice.` },
-  { id: "c-lease", title: "Sterilisation equipment lease: Harbourline Medical", counterparty: "Harbourline Medical Supply", kind: "Lease", date: "2026-11-18", text: `1. Term and Renewal
+  { id: "c-lease", title: "Sterilization equipment lease: Harborline Medical", counterparty: "Harborline Medical Supply", kind: "Lease", date: "2026-11-18", text: `1. Term and Renewal
 This lease starts on delivery and will automatically renew for further terms of thirty-six (36) months unless Lessee gives notice at least ninety (90) days before the end of the term.
 
 2. Fees and Payment
@@ -51,7 +51,7 @@ Lessee shall indemnify, defend and hold harmless Lessor against any claim arisin
 
 4. Assignment
 Lessor may assign this lease without Lessee's consent.` },
-  { id: "c-consult", title: "Consultancy agreement: Maple Row Advisory", counterparty: "Maple Row Advisory LLP", kind: "Consultancy", date: "2026-10-30", decide: "all", archived: true, text: `1. Fees and Payment
+  { id: "c-consult", title: "Consulting agreement: Maple Row Advisory", counterparty: "Maple Row Advisory LLP", kind: "Consulting", date: "2026-10-30", decide: "all", archived: true, text: `1. Fees and Payment
 Fees are payable per month within thirty days of invoice.
 
 2. Confidentiality
@@ -98,5 +98,19 @@ export function seedState(): State {
     nextId: 100,
   };
 }
-/** Fills an empty or unreadable workspace with the sample; saved work is returned untouched. */
-export const ensureWorkspace = (s: State): State => (s.seeded ? s : seedState());
+/** True when nothing but signing in has happened since the sample was written, so replacing it loses no work. */
+function untouched(s: State): boolean {
+  const revs = (o: object) => Object.keys(o).some((k) => k === "rev" || k.endsWith("Rev"));
+  const sample = new Set(["c-msa", ...PAST.map((p) => p.id)]);
+  return !s.compose.text && !s.apiKeys.length && !Object.keys(s.integrations).length && !revs(s.settings) && !s.rules.some(revs)
+    && s.members.length === SAMPLE_MEMBERS.length && !s.members.some(revs) && s.order.length === sample.size
+    && s.audit.every((a) => a.id < 100 || a.type === "signed in")
+    && Object.values(s.contracts).every((c) => sample.has(c.id) && c.textEdit === undefined && !revs(c) && !Object.values(c.reviews).some(revs));
+}
+/** Fills an empty or unreadable workspace with the sample. Saved work is kept; only an untouched older sample (British spelling) is refreshed. */
+export const ensureWorkspace = (s: State): State => {
+  if (!s.seeded) return seedState();
+  if (!s.contracts["c-lease"]?.title.startsWith("Sterilisation") || !untouched(s)) return s;
+  const fresh = seedState();
+  return { ...fresh, me: s.me, onboarding: s.onboarding, audit: [...fresh.audit, ...s.audit.filter((a) => a.id >= 100)], nextId: s.nextId };
+};

@@ -39,7 +39,7 @@ test("a settings edit survives browser Back", async ({ page }) => {
   await signIn(page);
   await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("link", { name: "Settings" }).first().click();
-  await page.getByLabel("Your organisation").fill("Back Button Ltd");
+  await page.getByLabel("Your organization").fill("Back Button Ltd");
   await page.goBack();
   await expect.poll(async () => (await saved(page)).settings.party).toBe("Back Button Ltd");
 });

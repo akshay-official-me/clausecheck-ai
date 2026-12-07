@@ -36,7 +36,7 @@ export default function SettingsPage() {
           <h2 className="text-xl">Workspace</h2>
           <form noValidate className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); act((x) => saveSettings(x, form), "Settings saved", true); }}>
             <Field label="Workspace name"><LimitedInput disabled={!admin} value={form.workspace} limit={MAX.workspace} onValue={(workspace) => set({ workspace })} onBlur={save} className={fieldCls} /></Field>
-            <Field label="Your organisation"><LimitedInput disabled={!admin} value={form.party} limit={MAX.workspace} onValue={(party) => set({ party })} onBlur={save} className={fieldCls} /></Field>
+            <Field label="Your organization"><LimitedInput disabled={!admin} value={form.party} limit={MAX.workspace} onValue={(party) => set({ party })} onBlur={save} className={fieldCls} /></Field>
             <Button type="submit" disabled={!admin}>Save settings</Button>
           </form>
         </Card>

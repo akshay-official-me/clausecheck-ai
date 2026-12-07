@@ -1,5 +1,5 @@
 import Link from "next/link";
-/** Small dependency-free charts drawn from app data. Fills differ by pattern as well as colour. */
+/** Small dependency-free charts drawn from app data. Stripes are never used here: they mean "needs decision" on the contract map. */
 export function Fig({ title, note, children, table }: { title: string; note?: string; children: React.ReactNode; table?: { head: string[]; rows: (string | number)[][] } }) {
   return (
     <figure className="ticket min-w-0 p-4 pl-5">
@@ -19,7 +19,7 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
     </figure>
   );
 }
-const FILL = ["var(--risk-high)", "repeating-linear-gradient(135deg, var(--risk-medium) 0 4px, transparent 4px 7px)", "var(--primary)"];
+const FILL = ["var(--risk-high)", "var(--risk-medium)", "var(--primary)"];
 export function Legend({ names }: { names: string[] }) {
   return <ul className="mb-3 flex flex-wrap gap-4 text-xs text-muted-foreground">{names.map((n, i) => <li key={n} className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm border border-foreground/20" style={{ background: FILL[i] }} />{n}</li>)}</ul>;
 }
@@ -31,9 +31,23 @@ export function Bars({ rows, label }: { rows: { label: string; parts: number[]; 
     <ul aria-label={label} className="space-y-2.5">
       {rows.map((r, k) => (
         <li key={k} className="grid grid-cols-[minmax(0,7rem)_1fr_2rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_2rem]">
-          <span className="truncate" title={r.label}>{r.label}</span>
+          <span className="min-w-0 break-words leading-snug">{r.label}</span>
           <span className="flex h-3.5" aria-hidden>{r.parts.map((n, i) => n > 0 && <span key={i} className="sweep block h-3.5 first:rounded-l-sm last:rounded-r-sm" style={{ width: `${(n / max) * 100}%`, background: r.fill ?? FILL[i] }} />)}</span>
           <span className="text-right font-mono text-xs font-semibold">{sum(r.parts)}<span className="sr-only">: {r.parts.join(", ")}</span></span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+/** One square per clause, so a count of two never looks like a huge bar. Full topic names, never cut. */
+export function Tally({ rows, label }: { rows: { label: string; parts: number[] }[]; label: string }) {
+  return (
+    <ul aria-label={label} className="divide-y divide-border">
+      {rows.map((r) => (
+        <li key={r.label} className="grid gap-x-4 gap-y-1 py-2 text-sm sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_9rem] sm:items-center">
+          <span className="min-w-0 break-words font-semibold leading-snug">{r.label}</span>
+          <span aria-hidden className="flex flex-wrap gap-1">{r.parts.flatMap((n, i) => Array.from({ length: n }, (_, k) => <i key={`${i}-${k}`} className="sweep block h-4 w-4 rounded-sm" style={{ background: FILL[i] }} />))}</span>
+          <span className="font-mono text-xs text-muted-foreground sm:text-right">{[r.parts[0] && `${r.parts[0]} high`, r.parts[1] && `${r.parts[1]} medium`].filter(Boolean).join(" · ")}</span>
         </li>
       ))}
     </ul>

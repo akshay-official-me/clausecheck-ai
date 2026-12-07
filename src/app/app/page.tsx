@@ -15,6 +15,7 @@ export default function Desk() {
   const list = liveContracts(s);
   const open = queue(s);
   const high = open.filter((r) => r.rating === "high").length;
+  const mixed = list.some((c) => !c.isSample);
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -35,8 +36,9 @@ export default function Desk() {
         </section>
         <section aria-labelledby="docket-h" className="min-w-0">
           <h2 id="docket-h" className="eyebrow mb-1">Contracts on the desk</h2>
+          {list.length > 0 && <p className="mb-2 text-xs text-muted-foreground">{mixed ? "" : "All sample contracts. "}Striped columns still need a decision.</p>}
           {list.length === 0 ? <Empty title="No contracts yet" body="Paste a contract and each clause is checked against the playbook, with the words quoted." action={<Link href="/app/new/" className={linkCls}>Start a review</Link>} /> : (
-            <ul className="divide-y divide-border border-y border-border">{list.slice(0, 6).map((c) => <li key={c.id} className="py-2.5"><Link href={contractHref(c.id)} className="flex min-h-11 items-center break-words text-sm font-semibold leading-snug hover:underline">{c.title}</Link><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><StatusChip status={statusOf(s, c)} />{formatDate(c.date)}{c.isSample && <SampleChip />}</p><RiskMap c={c} small /></li>)}</ul>
+            <ul className="divide-y divide-border border-y border-border">{list.slice(0, 6).map((c) => <li key={c.id} className="py-2.5"><Link href={contractHref(c.id)} className="flex min-h-11 items-center break-words text-sm font-semibold leading-snug hover:underline">{c.title}</Link><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><StatusChip status={statusOf(s, c)} />{formatDate(c.date)}{c.isSample && mixed && <SampleChip />}</p><RiskMap c={c} small /></li>)}</ul>
           )}
           <Link href="/app/contracts/" className={`${linkCls} mt-1 text-sm`}>All contracts</Link>
         </section>

@@ -4,7 +4,7 @@ export const SAMPLE_TITLE = "Master Subscription Agreement: Cloudvane Systems Lt
 
 /** Fictional vendor paper written for this demo. No real company or person. */
 export const SAMPLE_CONTRACT = `1. Definitions
-"Services" means the Cloudvane PracticeFlow scheduling and patient-records platform described in Order Form 1. "Customer Data" means data entered into the Services by or for Customer. "Security Incident" means unauthorised access to Customer Data held by Vendor.
+"Services" means the Cloudvane PracticeFlow scheduling and patient-records platform described in Order Form 1. "Customer Data" means data entered into the Services by or for Customer. "Security Incident" means unauthorized access to Customer Data held by Vendor.
 
 2. Term and Renewal
 This Agreement starts on the Effective Date and continues for an initial term of twenty-four (24) months. It will automatically renew for successive twelve (12) month terms unless either party gives written notice of non-renewal at least ninety (90) days before the end of the then-current term.
@@ -18,8 +18,8 @@ Vendor targets 99.5% monthly availability of the Services, excluding scheduled m
 5. Data Protection and Security
 Vendor will maintain commercially reasonable security measures and will notify Customer of a confirmed Security Incident without undue delay. Vendor processes personal data only on Customer's documented instructions.
 
-6. Ownership of Content and Licences
-Customer retains all rights in Customer Data. Customer grants Vendor a limited, non-exclusive licence to process Customer Data solely to provide the Services.
+6. Ownership of Content and Licenses
+Customer retains all rights in Customer Data. Customer grants Vendor a limited, non-exclusive license to process Customer Data solely to provide the Services.
 
 7. Confidentiality
 Each party will protect the other's Confidential Information with at least reasonable care and use it only to perform this Agreement. These obligations continue for five (5) years after the Agreement ends.
@@ -63,10 +63,10 @@ export const SAMPLE_PLAYBOOK: Rule[] = [
     "Breach notice within 72 hours, named security standard, deletion or return of data on exit.",
     "Vague notice timing can put a regulated practice in breach of its own reporting duties.",
     "Vendor will notify Customer of any Security Incident within seventy-two (72) hours of becoming aware of it, maintain controls aligned to ISO 27001 or SOC 2 Type II, and delete or return Customer Data within thirty (30) days after termination."),
-  R("ip", "Ownership and licences", ["ownership", "licence", "licences", "license", "licenses", "intellectual property", "retains all rights"], ["perpetual, irrevocable", "assigns to vendor", "vendor owns all"], [], ["retains all rights", "solely to provide the services"],
-    "Customer owns its data. The vendor's licence is limited to providing the service.",
-    "A broad licence lets the vendor reuse customer data for its own purposes.",
-    "Vendor acquires no rights in Customer Data other than a limited licence to process it solely to provide the Services to Customer."),
+  R("ip", "Ownership and licenses", ["ownership", "licence", "licences", "license", "licenses", "intellectual property", "retains all rights"], ["perpetual, irrevocable", "assigns to vendor", "vendor owns all"], [], ["retains all rights", "solely to provide the services"],
+    "Customer owns its data. The vendor's license is limited to providing the service.",
+    "A broad license lets the vendor reuse customer data for its own purposes.",
+    "Vendor acquires no rights in Customer Data other than a limited license to process it solely to provide the Services to Customer."),
   R("conf", "Confidentiality", ["confidential", "confidentiality"], ["customer shall keep"], ["one (1) year", "two (2) years"], ["each party", "mutual"],
     "Mutual, three to five years, trade secrets protected while they stay secret.",
     "One-way or short confidentiality leaves sensitive information exposed.",

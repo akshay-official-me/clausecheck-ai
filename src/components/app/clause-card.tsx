@@ -13,7 +13,7 @@ import { LimitedArea } from "./limited";
 import { RiskBadge } from "./parts";
 import { useAct, useWorkspace } from "./workspace";
 
-const CHOICES: [Disposition, string][] = [["accept", "Accept as is"], ["negotiate", "Negotiate with fallback"], ["escalate", "Escalate to counsel"]];
+const CHOICES: [Disposition, string, string][] = [["accept", "Accept", "as is"], ["negotiate", "Negotiate", "with fallback"], ["escalate", "Escalate", "to counsel"]];
 const STAMP = { accept: "Accepted", negotiate: "To negotiate", escalate: "To counsel" } as const;
 /** How the rating was reached, in words. No invented confidence score. */
 export function basis(f: Finding): string {
@@ -71,12 +71,6 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
           )}
         </details>
       )}
-      {flagged && (
-        <div role="group" aria-label={`Decision for clause ${clause.no}`} className="mt-2 flex flex-wrap gap-2">
-          {CHOICES.map(([d, text]) => <button key={d} type="button" disabled={!decide} aria-pressed={r.disposition === d} onClick={() => act((x) => setDisposition(x, ref, r.disposition === d ? "pending" : d), r.disposition === d ? "Decision cleared" : "Decision saved", true)}
-            className={cn("min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60", r.disposition === d ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>{text}</button>)}
-        </div>
-      )}
       <details className="mt-2" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Add a note or your own wording</summary>
         <div className="grid gap-3 md:grid-cols-2">
@@ -85,6 +79,12 @@ export function ClauseCard({ c, clause }: { c: Contract; clause: Clause }) {
         </div>
       </details>
       <Field label="Your rating" className="mt-2 max-w-xs"><select disabled={!decide} value={rating} onChange={(e) => act((x) => setOverride(x, ref, e.target.value as Rating), "Rating changed", true)} className={fieldCls}>{RATING_ORDER.map((k) => <option key={k} value={k}>{RATING_LABEL[k]}{k === f.rating ? " (tool)" : ""}</option>)}</select></Field>
+      {flagged && (
+        <div role="group" aria-label={`Decision for clause ${clause.no}`} className="decide-bar">
+          {CHOICES.map(([d, short, rest]) => <button key={d} type="button" disabled={!decide} aria-pressed={r.disposition === d} onClick={() => act((x) => setDisposition(x, ref, r.disposition === d ? "pending" : d), r.disposition === d ? "Decision cleared" : "Decision saved", true)}
+            className={cn("min-h-11 rounded-lg border px-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 sm:px-4", r.disposition === d ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>{short}<span className="hidden sm:inline"> {rest}</span></button>)}
+        </div>
+      )}
     </article>
   );
 }

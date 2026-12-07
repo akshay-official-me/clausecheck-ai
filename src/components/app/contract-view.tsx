@@ -75,7 +75,7 @@ function View({ c }: { c: Contract }) {
             ...(allowed(s, "admin") ? [{ label: "Delete", danger: true, run: () => setDeleting(true) }] : []),
           ]} />}
         </div>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:mb-2 sm:text-sm"><StatusChip status={statusOf(s, c)} />{c.starred && <span role="img" aria-label="Starred"><Icon name="star" size={14} filled /></span>}{c.counterparty || "Other party not stated"} · {c.kind} · received {formatDate(c.date)}{c.isSample && <SampleChip />}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:mb-2 sm:text-sm"><StatusChip status={statusOf(s, c)} />{c.starred && <span role="img" aria-label="Starred"><Icon name="star" size={14} filled /></span>}{c.counterparty || "Other party not stated"} · {c.kind} · received {formatDate(c.date)}{c.isSample && <span className="hidden sm:inline"><SampleChip /></span>}</p>
         <RoleNote need="edit" />
         {c.archived && <Note tone="amber" className="mb-3">Archived: read only. Restore it to change anything.</Note>}
         {stale && !c.archived && (

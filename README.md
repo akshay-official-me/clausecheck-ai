@@ -17,7 +17,7 @@ Live: https://clausecheck-ai.pages.dev (open the one-click demo account).
 - **Workspace:** library with search, filters, sort and bulk archive/delete with undo; editable playbook with a test box; analytics from your own data; activity log with CSV; team roles; settings; ⌘K palette; light and dark; works from 360 px.
 
 ## Honest modes
-- **Demo mode** is a deterministic rule-based phrase matcher, labelled "no AI model" in the app and exports. Nothing is generated and nothing is sent anywhere.
+- **Demo mode** is a deterministic rule-based phrase matcher, labeled "no AI model" in the app and exports. Nothing is generated and nothing is sent anywhere.
 - **Use my own key** (OpenAI, Anthropic or Gemini) sends the contract and playbook from your browser to the provider you pick, with a streamed answer you can cancel or retry. The key is held in memory only and forgotten when you switch provider or user. A returned quote that is not in the clause is discarded and the clause is flagged for you to read.
 
 ## Simulated, not real
@@ -39,9 +39,9 @@ BASE_URL=https://clausecheck-ai.pages.dev npx playwright test
 Static export (`out/`), strict CSP in `public/_headers`. Next.js 16, React 19, TypeScript, Tailwind 4, Vitest, Playwright with axe (axe runs in Chromium). Competitor notes: `research/COMPETITORS.md`. Screenshots: `docs/design-review/`.
 
 ## Design
-"Marginalia": blue-grey desk, white page, ballpoint-blue ink. Colour is reserved for risk and always paired with a shape or words. Self-hosted fonts: Spectral, Figtree, Martian Mono.
+"Marginalia": blue-grey desk, white page, ballpoint-blue ink. Color is reserved for risk and always paired with a shape or words. Self-hosted fonts: Spectral, Figtree, Martian Mono.
 
-MIT licence.
+MIT license.
 
 ## Auto-deploy
 

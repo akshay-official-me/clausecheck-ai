@@ -360,7 +360,7 @@ export function removeMember(s: State, id: string): Result {
 }
 export function saveSettings(s: State, f: { workspace: string; party: string }): Result {
   if (!allowed(s, "admin")) return fail(s, "Only the admin can change workspace settings.");
-  const l = firstLong([["The workspace name", f.workspace, MAX.workspace], ["Your organisation", f.party, MAX.workspace]]); if (l) return fail(s, l);
+  const l = firstLong([["The workspace name", f.workspace, MAX.workspace], ["Your organization", f.party, MAX.workspace]]); if (l) return fail(s, l);
   if (!f.workspace.trim()) return fail(s, "Enter a workspace name.");
   return { s: addAudit({ ...s, settings: { workspace: f.workspace.trim(), party: f.party.trim(), rev: s.nextId } }, "", "settings", "Workspace settings saved") };
 }
